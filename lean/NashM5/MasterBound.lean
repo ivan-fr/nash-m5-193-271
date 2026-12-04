@@ -552,11 +552,17 @@ lemma vertexDeg_le_five (G : Fin 5 → Bits16) (v : Fin 32) : vertexDeg G v ≤ 
   have h5 : ∀ a b c d e : Bool, (if a then 1 else 0) + (if b then 1 else 0) + (if c then 1 else 0) + (if d then 1 else 0) + (if e then 1 else 0) ≤ 5 := by decide
   fin_cases v <;> (unfold vertexDeg; exact h5 ..)
 
+set_option maxHeartbeats 800000 in
+set_option maxRecDepth 2000 in
 lemma sum_cUniv2_eq_sum_W2_univ (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, cUniv2Pat (facePat G F).val) = ∑ p : Fin 5, W2_univ (G p).get := by
   simp only [facePat_cUniv2_eq]; rw [sum_fin40, sum_fin5]
-  unfold faceRawBits Bits16.toRaw N4.xorPar W2_univ sumSq24 Bits16.get; dsimp only
-  simp only [Bool.not_not, sqUniv2_not]
+  unfold faceRawBits Bits16.toRaw N4.xorPar W2_univ sumSq24; dsimp only
+  simp only [Bits16.get_0, Bits16.get_1, Bits16.get_2, Bits16.get_3,
+    Bits16.get_4, Bits16.get_5, Bits16.get_6, Bits16.get_7,
+    Bits16.get_8, Bits16.get_9, Bits16.get_10, Bits16.get_11,
+    Bits16.get_12, Bits16.get_13, Bits16.get_14, Bits16.get_15,
+    Bool.not_not, sqUniv2_not]
   ring
 
 theorem case_k5_Q5 (G : Fin 5 → Bits16) (hnc : ∀ p : Fin 5, isConst16 (G p) = false) :

@@ -136,6 +136,7 @@ lemma k3_11_faceCharge_le (G : Fin 5 → Bits16) (hc3 : G 3 = constTrue16) (hc4 
   · simp only [k3_11_faceCharge5, faceSMin, faceRawBits, hc3, hc4, constTrue16, constFalse16, Bits16.toRaw, N4.xorPar, x0, xF, Bool.not_true, Bool.not_false]; rw [← q3_swap01_sMin, ← q3_swap12_sMin]; exact q3_2c_diff_odd ..
   · simp only [k3_11_faceCharge5, faceSMin, faceRawBits, hc3, hc4, constTrue16, constFalse16, Bits16.toRaw, N4.xorPar, x0, xF, Bool.not_true, Bool.not_false]; rw [← q3_swap01_sMin, ← q3_swap12_sMin]; exact q3_2c_diff_even ..
 
+set_option maxRecDepth 2000 in
 lemma k3_11_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k3_11_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k3_11_W (G 0) + k3_11_W (G 1) + k3_11_W (G 2) := by
   rw [sum_fin40]
@@ -636,6 +637,7 @@ lemma k3_20_faceCharge_le (G : Fin 5 → Bits16) (hc3 : G 3 = constTrue16) (hc4 
   · simp only [k3_20_faceCharge5, faceSMin, faceRawBits, hc3, hc4, constTrue16, constFalse16, Bits16.toRaw, N4.xorPar, x0, xF, Bool.not_true, Bool.not_false]; rw [← q3_swap01_sMin, ← q3_swap12_sMin]; exact q3_2c_pos_odd ..
   · simp only [k3_20_faceCharge5, faceSMin, faceRawBits, hc3, hc4, constTrue16, constFalse16, Bits16.toRaw, N4.xorPar, x0, xF, Bool.not_true, Bool.not_false]; rw [← q3_swap01_sMin, ← q3_swap12_sMin]; exact q3_2c_pos_even ..
 
+set_option maxRecDepth 2000 in
 lemma k3_20_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k3_20_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k3_20_W (G 0) + k3_20_W (G 1) + k3_20_W (G 2) := by
   rw [sum_fin40]

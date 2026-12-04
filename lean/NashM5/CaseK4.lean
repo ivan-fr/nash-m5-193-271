@@ -126,6 +126,7 @@ lemma k4_10_faceCharge_le (G : Fin 5 → Bits16) (hc4 : G 4 = constTrue16) (F : 
   · simp only [k4_10_faceCharge5, faceSMin, faceRawBits, hc4, constTrue16, constFalse16, Bits16.toRaw, N4.xorPar, x0, xF, Bool.not_true, Bool.not_false]; rw [← q3_swap12_sMin, ← q3_swap01_sMin, ← sq1c_swap12 true (G 2).q1.a (G 2).q1.b (G 2).q1.c (G 2).q1.d, ← sq1c_swap12 true (G 3).q1.a (G 3).q1.b (G 3).q1.c (G 3).q1.d]; exact q3_1c_bound_pos_odd ..
   · simp only [k4_10_faceCharge5, faceSMin, faceRawBits, hc4, constTrue16, constFalse16, Bits16.toRaw, N4.xorPar, x0, xF, Bool.not_true, Bool.not_false]; rw [← q3_swap12_sMin, ← q3_swap01_sMin, ← sq1c_swap12 true (G 2).q3.a (G 2).q3.b (G 2).q3.c (G 2).q3.d, ← sq1c_swap12 true (G 3).q3.a (G 3).q3.b (G 3).q3.c (G 3).q3.d]; exact q3_1c_bound_pos_even ..
 
+set_option maxRecDepth 2000 in
 lemma k4_10_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k4_10_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k4_10_W (G 0) + k4_10_W (G 1) + k4_10_W (G 2) + k4_10_W (G 3) := by
   rw [sum_fin40]
