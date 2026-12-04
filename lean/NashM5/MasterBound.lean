@@ -1017,7 +1017,7 @@ private lemma totalCoupledDefect_ncSwap01 (G : Fin 5 → Bits16) : totalCoupledD
 private lemma ncVec_ncSwap01 (G : Fin 5 → Bits16) : ncVec (ncSwap01 G) = bv01 (ncVec G) := by
   by_cases h : (isConst16 (G 0) && !isConst16 (G 1)) = true
   · simp only [ncVec, ncSwap01, bv01, bSwap, h, ↓reduceIte, b5Swap01, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
-  · simp only [ncVec, ncSwap01, bv01, bSwap, h, ↓reduceIte]
+  · simp only [ncVec, ncSwap01, bv01, bSwap, h, Bool.false_eq_true, ↓reduceIte]
 private lemma totalCoupledDefect_ncSwap12 (G : Fin 5 → Bits16) : totalCoupledDefect (ncSwap12 G) = totalCoupledDefect G := by
   unfold ncSwap12; split_ifs
   · exact totalCoupledDefect_b5Swap12 G
@@ -1025,7 +1025,7 @@ private lemma totalCoupledDefect_ncSwap12 (G : Fin 5 → Bits16) : totalCoupledD
 private lemma ncVec_ncSwap12 (G : Fin 5 → Bits16) : ncVec (ncSwap12 G) = bv12 (ncVec G) := by
   by_cases h : (isConst16 (G 1) && !isConst16 (G 2)) = true
   · simp only [ncVec, ncSwap12, bv12, bSwap, h, ↓reduceIte, b5Swap12, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
-  · simp only [ncVec, ncSwap12, bv12, bSwap, h, ↓reduceIte]
+  · simp only [ncVec, ncSwap12, bv12, bSwap, h, Bool.false_eq_true, ↓reduceIte]
 private lemma totalCoupledDefect_ncSwap23 (G : Fin 5 → Bits16) : totalCoupledDefect (ncSwap23 G) = totalCoupledDefect G := by
   unfold ncSwap23; split_ifs
   · exact totalCoupledDefect_b5Swap23 G
@@ -1033,7 +1033,7 @@ private lemma totalCoupledDefect_ncSwap23 (G : Fin 5 → Bits16) : totalCoupledD
 private lemma ncVec_ncSwap23 (G : Fin 5 → Bits16) : ncVec (ncSwap23 G) = bv23 (ncVec G) := by
   by_cases h : (isConst16 (G 2) && !isConst16 (G 3)) = true
   · simp only [ncVec, ncSwap23, bv23, bSwap, h, ↓reduceIte, b5Swap23, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
-  · simp only [ncVec, ncSwap23, bv23, bSwap, h, ↓reduceIte]
+  · simp only [ncVec, ncSwap23, bv23, bSwap, h, Bool.false_eq_true, ↓reduceIte]
 private lemma totalCoupledDefect_ncSwap34 (G : Fin 5 → Bits16) : totalCoupledDefect (ncSwap34 G) = totalCoupledDefect G := by
   unfold ncSwap34; split_ifs
   · exact totalCoupledDefect_b5Swap34 G
@@ -1041,7 +1041,7 @@ private lemma totalCoupledDefect_ncSwap34 (G : Fin 5 → Bits16) : totalCoupledD
 private lemma ncVec_ncSwap34 (G : Fin 5 → Bits16) : ncVec (ncSwap34 G) = bv34 (ncVec G) := by
   by_cases h : (isConst16 (G 3) && !isConst16 (G 4)) = true
   · simp only [ncVec, ncSwap34, bv34, bSwap, h, ↓reduceIte, b5Swap34, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
-  · simp only [ncVec, ncSwap34, bv34, bSwap, h, ↓reduceIte]
+  · simp only [ncVec, ncSwap34, bv34, bSwap, h, Bool.false_eq_true, ↓reduceIte]
 
 private def ncSort (G : Fin 5 → Bits16) : Fin 5 → Bits16 :=
   ncSwap01 (ncSwap12 (ncSwap01 (ncSwap23 (ncSwap12 (ncSwap01 (ncSwap34 (ncSwap23 (ncSwap12 (ncSwap01 G)))))))))
@@ -1170,15 +1170,15 @@ private lemma b5Flip0_const (g : Bits16) :
     (isConst16 (flipBit0 g).neg = isConst16 g) := by
   refine ⟨rfl, rfl, ?_⟩; rw [isConst16_neg, isConst16_flipBit0]
 
+set_option maxHeartbeats 1200000 in
 /-- **Unconditional `Q_5` Coupled-Defect Theorem:**
     For EVERY 5-player parity-twisted sign table `G : Fin 5 → Bits16` (all `2^80` sign tables),
     `totalSMin G + totalE5 G + maxCouplingBonus G ≥ 31`. -/
-set_option maxHeartbeats 1200000 in
 theorem q5_coupled_defect_ge_31 (G : Fin 5 → Bits16) : 31 ≤ totalCoupledDefect G := by
   rw [← totalCoupledDefect_ncSort G]
-  set H := ncSort G
   have hv := bvSort_cases (ncVec G)
   rw [← ncVec_ncSort G] at hv
+  generalize ncSort G = H at hv ⊢
   unfold ncVec at hv
   simp only [Prod.mk.injEq] at hv
   rcases hv with ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩
