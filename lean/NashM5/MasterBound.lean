@@ -84,7 +84,7 @@ theorem case_k1_04_Q5 (G : Fin 5 → Bits16)
     have hu13 := hpair (G 0).q3.b
     have hu14 := hpair (G 0).q3.c
     have hu15 := hpair (G 0).q3.d
-    simp only [Bool.not_not] at *
+    simp only [Bool.not_not, ite_bool_eq_toNat] at *
     linarith
   unfold totalCoupledDefect; omega
 

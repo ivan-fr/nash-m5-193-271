@@ -367,18 +367,22 @@ def k2_03_W (g : Bits16) : ℕ :=
 
 lemma k2_03_W_flipBit0 (g : Bits16) : k2_03_W (flipBit0 g) = k2_03_W g := by
   unfold k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 flipBit0 popN4
+  simp only [ite_bool_eq_toNat]
   rw [sq1c_flipV true g.q0.a g.q1.a g.q2.a g.q3.a, sq1c_flipV true g.q0.c g.q1.c g.q2.c g.q3.c, sq1c_flipV true g.q0.b g.q1.b g.q2.b g.q3.b, sq1c_flipV true g.q0.d g.q1.d g.q2.d g.q3.d, sq1c_flipV true g.q0.a g.q0.c g.q2.a g.q2.c, sq1c_flipV true g.q1.a g.q1.c g.q3.a g.q3.c, sq1c_flipV true g.q0.b g.q0.d g.q2.b g.q2.d, sq1c_flipV true g.q1.b g.q1.d g.q3.b g.q3.d, sq1c_flipV true g.q0.a g.q0.b g.q2.a g.q2.b, sq1c_flipV true g.q1.a g.q1.b g.q3.a g.q3.b, sq1c_flipV true g.q0.c g.q0.d g.q2.c g.q2.d, sq1c_flipV true g.q1.c g.q1.d g.q3.c g.q3.d]
   ring
 lemma k2_03_W_flipBit1 (g : Bits16) : k2_03_W (flipBit1 g) = k2_03_W g := by
   unfold k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 flipBit1 popN4
+  simp only [ite_bool_eq_toNat]
   rw [sq1c_flipH true g.q0.a g.q1.a g.q2.a g.q3.a, sq1c_flipH true g.q0.c g.q1.c g.q2.c g.q3.c, sq1c_flipH true g.q0.b g.q1.b g.q2.b g.q3.b, sq1c_flipH true g.q0.d g.q1.d g.q2.d g.q3.d, sq2cSame2_flipV true g.q0.a g.q0.c g.q1.a g.q1.c, sq2cSame2_flipV true g.q2.a g.q2.c g.q3.a g.q3.c, sq2cSame2_flipV true g.q0.b g.q0.d g.q1.b g.q1.d, sq2cSame2_flipV true g.q2.b g.q2.d g.q3.b g.q3.d, sq2cSame2_flipV true g.q0.a g.q0.b g.q1.a g.q1.b, sq2cSame2_flipV true g.q2.a g.q2.b g.q3.a g.q3.b, sq2cSame2_flipV true g.q0.c g.q0.d g.q1.c g.q1.d, sq2cSame2_flipV true g.q2.c g.q2.d g.q3.c g.q3.d]
   ring
 lemma k2_03_W_flipBit2 (g : Bits16) : k2_03_W (flipBit2 g) = k2_03_W g := by
   unfold k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 flipBit2 popN4
+  simp only [ite_bool_eq_toNat]
   rw [sq1c_flipH true g.q0.a g.q0.c g.q2.a g.q2.c, sq1c_flipH true g.q1.a g.q1.c g.q3.a g.q3.c, sq1c_flipH true g.q0.b g.q0.d g.q2.b g.q2.d, sq1c_flipH true g.q1.b g.q1.d g.q3.b g.q3.d, sq2cSame2_flipH true g.q0.a g.q0.c g.q1.a g.q1.c, sq2cSame2_flipH true g.q2.a g.q2.c g.q3.a g.q3.c, sq2cSame2_flipH true g.q0.b g.q0.d g.q1.b g.q1.d, sq2cSame2_flipH true g.q2.b g.q2.d g.q3.b g.q3.d, sq2cSame2_flipV true g.q0.a g.q0.b g.q0.c g.q0.d, sq2cSame2_flipV true g.q2.a g.q2.b g.q2.c g.q2.d, sq2cSame2_flipV true g.q1.a g.q1.b g.q1.c g.q1.d, sq2cSame2_flipV true g.q3.a g.q3.b g.q3.c g.q3.d]
   ring
 lemma k2_03_W_flipBit3 (g : Bits16) : k2_03_W (flipBit3 g) = k2_03_W g := by
   unfold k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 flipBit3 popN4
+  simp only [ite_bool_eq_toNat]
   rw [sq1c_flipH true g.q0.a g.q0.b g.q2.a g.q2.b, sq1c_flipH true g.q1.a g.q1.b g.q3.a g.q3.b, sq1c_flipH true g.q0.c g.q0.d g.q2.c g.q2.d, sq1c_flipH true g.q1.c g.q1.d g.q3.c g.q3.d, sq2cSame2_flipH true g.q0.a g.q0.b g.q1.a g.q1.b, sq2cSame2_flipH true g.q2.a g.q2.b g.q3.a g.q3.b, sq2cSame2_flipH true g.q0.c g.q0.d g.q1.c g.q1.d, sq2cSame2_flipH true g.q2.c g.q2.d g.q3.c g.q3.d, sq2cSame2_flipH true g.q0.a g.q0.b g.q0.c g.q0.d, sq2cSame2_flipH true g.q2.a g.q2.b g.q2.c g.q2.d, sq2cSame2_flipH true g.q1.a g.q1.b g.q1.c g.q1.d, sq2cSame2_flipH true g.q3.a g.q3.b g.q3.c g.q3.d]
   ring
 
@@ -510,7 +514,7 @@ lemma k2_03_sum_charge_and_e5 (G : Fin 5 → Bits16)
     have hv29 := heven (G 0).q3.b (G 1).q3.b
     have hv30 := heven (G 0).q3.c (G 1).q3.c
     have hv31 := hodd (G 0).q3.d (G 1).q3.d
-    simp only [Bool.not_not, Bool.not_true, Bool.not_false, ↓reduceIte, Nat.add_zero] at *
+    simp only [Bool.not_not, Bool.not_true, Bool.not_false, ↓reduceIte, Nat.add_zero, ite_bool_eq_toNat] at *
     linarith
   have hfc : (∑ F : Fin 40, k2_03_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) + 3 * (pop16 (G 0) + pop16 (G 1)) = k2_03_W (G 0) + k2_03_W (G 1) := by
     rw [sum_fin40]

@@ -154,8 +154,19 @@ lemma Bits16.ofFn_get (g : Bits16) : Bits16.ofFn g.get = g := by
 @[inline] def pop16 (g : Bits16) : ℕ :=
   popN4 g.q0 + popN4 g.q1 + popN4 g.q2 + popN4 g.q3
 
+lemma ite_bool_eq_toNat (b : Bool) [d : Decidable (b = true)] :
+    @ite ℕ (b = true) d 1 0 = b.toNat := by
+  cases b <;> cases d <;> simp_all
+
+lemma ite_bool_toNat_int (b : Bool) [d : Decidable (b = true)] :
+    ((@ite ℕ (b = true) d 1 0 : ℕ) : ℤ) = (b.toNat : ℤ) := by
+  cases b <;> cases d <;> simp_all
+
+lemma toNat_not_int (b : Bool) : ((!b).toNat : ℤ) = 1 - (b.toNat : ℤ) := by
+  cases b <;> rfl
+
 lemma pop16_eq_popQ4 (g : Bits16) : pop16 g = popQ4 g.get := by
-  simp only [pop16, popN4, popQ4,
+  simp only [pop16, popN4, popQ4, ite_bool_eq_toNat,
     Bits16.get_0, Bits16.get_1, Bits16.get_2, Bits16.get_3,
     Bits16.get_4, Bits16.get_5, Bits16.get_6, Bits16.get_7,
     Bits16.get_8, Bits16.get_9, Bits16.get_10, Bits16.get_11,
@@ -973,95 +984,10 @@ set_option maxHeartbeats 800000 in
 set_option maxRecDepth 2000 in
 theorem sum_vertexDeg_eq_80 (G : Fin 5 → Bits16) :
     (∑ v : Fin 32, (vertexDeg G v : ℤ)) = 80 := by
-  suffices hN : (∑ v : Fin 32, vertexDeg G v) = 80 by exact_mod_cast hN
-  have h0 := pair_bool_sum_16_nat (G 0).toRaw
-  have h1 := pair_bool_sum_16_nat (G 1).toRaw
-  have h2 := pair_bool_sum_16_nat (G 2).toRaw
-  have h3 := pair_bool_sum_16_nat (G 3).toRaw
-  have h4 := pair_bool_sum_16_nat (G 4).toRaw
-  have hsum : (∑ v : Fin 32, vertexDeg G v) =
-      (((if !(G 0).toRaw.q0.a then 1 else 0) + (if (G 0).toRaw.q0.a then 1 else 0)) +
-     ((if !(G 0).toRaw.q0.b then 1 else 0) + (if (G 0).toRaw.q0.b then 1 else 0)) +
-     ((if !(G 0).toRaw.q0.c then 1 else 0) + (if (G 0).toRaw.q0.c then 1 else 0)) +
-     ((if !(G 0).toRaw.q0.d then 1 else 0) + (if (G 0).toRaw.q0.d then 1 else 0)) +
-     ((if !(G 0).toRaw.q1.a then 1 else 0) + (if (G 0).toRaw.q1.a then 1 else 0)) +
-     ((if !(G 0).toRaw.q1.b then 1 else 0) + (if (G 0).toRaw.q1.b then 1 else 0)) +
-     ((if !(G 0).toRaw.q1.c then 1 else 0) + (if (G 0).toRaw.q1.c then 1 else 0)) +
-     ((if !(G 0).toRaw.q1.d then 1 else 0) + (if (G 0).toRaw.q1.d then 1 else 0)) +
-     ((if !(G 0).toRaw.q2.a then 1 else 0) + (if (G 0).toRaw.q2.a then 1 else 0)) +
-     ((if !(G 0).toRaw.q2.b then 1 else 0) + (if (G 0).toRaw.q2.b then 1 else 0)) +
-     ((if !(G 0).toRaw.q2.c then 1 else 0) + (if (G 0).toRaw.q2.c then 1 else 0)) +
-     ((if !(G 0).toRaw.q2.d then 1 else 0) + (if (G 0).toRaw.q2.d then 1 else 0)) +
-     ((if !(G 0).toRaw.q3.a then 1 else 0) + (if (G 0).toRaw.q3.a then 1 else 0)) +
-     ((if !(G 0).toRaw.q3.b then 1 else 0) + (if (G 0).toRaw.q3.b then 1 else 0)) +
-     ((if !(G 0).toRaw.q3.c then 1 else 0) + (if (G 0).toRaw.q3.c then 1 else 0)) +
-     ((if !(G 0).toRaw.q3.d then 1 else 0) + (if (G 0).toRaw.q3.d then 1 else 0))) +
-      (((if !(G 1).toRaw.q0.a then 1 else 0) + (if (G 1).toRaw.q0.a then 1 else 0)) +
-     ((if !(G 1).toRaw.q0.b then 1 else 0) + (if (G 1).toRaw.q0.b then 1 else 0)) +
-     ((if !(G 1).toRaw.q0.c then 1 else 0) + (if (G 1).toRaw.q0.c then 1 else 0)) +
-     ((if !(G 1).toRaw.q0.d then 1 else 0) + (if (G 1).toRaw.q0.d then 1 else 0)) +
-     ((if !(G 1).toRaw.q1.a then 1 else 0) + (if (G 1).toRaw.q1.a then 1 else 0)) +
-     ((if !(G 1).toRaw.q1.b then 1 else 0) + (if (G 1).toRaw.q1.b then 1 else 0)) +
-     ((if !(G 1).toRaw.q1.c then 1 else 0) + (if (G 1).toRaw.q1.c then 1 else 0)) +
-     ((if !(G 1).toRaw.q1.d then 1 else 0) + (if (G 1).toRaw.q1.d then 1 else 0)) +
-     ((if !(G 1).toRaw.q2.a then 1 else 0) + (if (G 1).toRaw.q2.a then 1 else 0)) +
-     ((if !(G 1).toRaw.q2.b then 1 else 0) + (if (G 1).toRaw.q2.b then 1 else 0)) +
-     ((if !(G 1).toRaw.q2.c then 1 else 0) + (if (G 1).toRaw.q2.c then 1 else 0)) +
-     ((if !(G 1).toRaw.q2.d then 1 else 0) + (if (G 1).toRaw.q2.d then 1 else 0)) +
-     ((if !(G 1).toRaw.q3.a then 1 else 0) + (if (G 1).toRaw.q3.a then 1 else 0)) +
-     ((if !(G 1).toRaw.q3.b then 1 else 0) + (if (G 1).toRaw.q3.b then 1 else 0)) +
-     ((if !(G 1).toRaw.q3.c then 1 else 0) + (if (G 1).toRaw.q3.c then 1 else 0)) +
-     ((if !(G 1).toRaw.q3.d then 1 else 0) + (if (G 1).toRaw.q3.d then 1 else 0))) +
-      (((if !(G 2).toRaw.q0.a then 1 else 0) + (if (G 2).toRaw.q0.a then 1 else 0)) +
-     ((if !(G 2).toRaw.q0.b then 1 else 0) + (if (G 2).toRaw.q0.b then 1 else 0)) +
-     ((if !(G 2).toRaw.q0.c then 1 else 0) + (if (G 2).toRaw.q0.c then 1 else 0)) +
-     ((if !(G 2).toRaw.q0.d then 1 else 0) + (if (G 2).toRaw.q0.d then 1 else 0)) +
-     ((if !(G 2).toRaw.q1.a then 1 else 0) + (if (G 2).toRaw.q1.a then 1 else 0)) +
-     ((if !(G 2).toRaw.q1.b then 1 else 0) + (if (G 2).toRaw.q1.b then 1 else 0)) +
-     ((if !(G 2).toRaw.q1.c then 1 else 0) + (if (G 2).toRaw.q1.c then 1 else 0)) +
-     ((if !(G 2).toRaw.q1.d then 1 else 0) + (if (G 2).toRaw.q1.d then 1 else 0)) +
-     ((if !(G 2).toRaw.q2.a then 1 else 0) + (if (G 2).toRaw.q2.a then 1 else 0)) +
-     ((if !(G 2).toRaw.q2.b then 1 else 0) + (if (G 2).toRaw.q2.b then 1 else 0)) +
-     ((if !(G 2).toRaw.q2.c then 1 else 0) + (if (G 2).toRaw.q2.c then 1 else 0)) +
-     ((if !(G 2).toRaw.q2.d then 1 else 0) + (if (G 2).toRaw.q2.d then 1 else 0)) +
-     ((if !(G 2).toRaw.q3.a then 1 else 0) + (if (G 2).toRaw.q3.a then 1 else 0)) +
-     ((if !(G 2).toRaw.q3.b then 1 else 0) + (if (G 2).toRaw.q3.b then 1 else 0)) +
-     ((if !(G 2).toRaw.q3.c then 1 else 0) + (if (G 2).toRaw.q3.c then 1 else 0)) +
-     ((if !(G 2).toRaw.q3.d then 1 else 0) + (if (G 2).toRaw.q3.d then 1 else 0))) +
-      (((if !(G 3).toRaw.q0.a then 1 else 0) + (if (G 3).toRaw.q0.a then 1 else 0)) +
-     ((if !(G 3).toRaw.q0.b then 1 else 0) + (if (G 3).toRaw.q0.b then 1 else 0)) +
-     ((if !(G 3).toRaw.q0.c then 1 else 0) + (if (G 3).toRaw.q0.c then 1 else 0)) +
-     ((if !(G 3).toRaw.q0.d then 1 else 0) + (if (G 3).toRaw.q0.d then 1 else 0)) +
-     ((if !(G 3).toRaw.q1.a then 1 else 0) + (if (G 3).toRaw.q1.a then 1 else 0)) +
-     ((if !(G 3).toRaw.q1.b then 1 else 0) + (if (G 3).toRaw.q1.b then 1 else 0)) +
-     ((if !(G 3).toRaw.q1.c then 1 else 0) + (if (G 3).toRaw.q1.c then 1 else 0)) +
-     ((if !(G 3).toRaw.q1.d then 1 else 0) + (if (G 3).toRaw.q1.d then 1 else 0)) +
-     ((if !(G 3).toRaw.q2.a then 1 else 0) + (if (G 3).toRaw.q2.a then 1 else 0)) +
-     ((if !(G 3).toRaw.q2.b then 1 else 0) + (if (G 3).toRaw.q2.b then 1 else 0)) +
-     ((if !(G 3).toRaw.q2.c then 1 else 0) + (if (G 3).toRaw.q2.c then 1 else 0)) +
-     ((if !(G 3).toRaw.q2.d then 1 else 0) + (if (G 3).toRaw.q2.d then 1 else 0)) +
-     ((if !(G 3).toRaw.q3.a then 1 else 0) + (if (G 3).toRaw.q3.a then 1 else 0)) +
-     ((if !(G 3).toRaw.q3.b then 1 else 0) + (if (G 3).toRaw.q3.b then 1 else 0)) +
-     ((if !(G 3).toRaw.q3.c then 1 else 0) + (if (G 3).toRaw.q3.c then 1 else 0)) +
-     ((if !(G 3).toRaw.q3.d then 1 else 0) + (if (G 3).toRaw.q3.d then 1 else 0))) +
-      (((if !(G 4).toRaw.q0.a then 1 else 0) + (if (G 4).toRaw.q0.a then 1 else 0)) +
-     ((if !(G 4).toRaw.q0.b then 1 else 0) + (if (G 4).toRaw.q0.b then 1 else 0)) +
-     ((if !(G 4).toRaw.q0.c then 1 else 0) + (if (G 4).toRaw.q0.c then 1 else 0)) +
-     ((if !(G 4).toRaw.q0.d then 1 else 0) + (if (G 4).toRaw.q0.d then 1 else 0)) +
-     ((if !(G 4).toRaw.q1.a then 1 else 0) + (if (G 4).toRaw.q1.a then 1 else 0)) +
-     ((if !(G 4).toRaw.q1.b then 1 else 0) + (if (G 4).toRaw.q1.b then 1 else 0)) +
-     ((if !(G 4).toRaw.q1.c then 1 else 0) + (if (G 4).toRaw.q1.c then 1 else 0)) +
-     ((if !(G 4).toRaw.q1.d then 1 else 0) + (if (G 4).toRaw.q1.d then 1 else 0)) +
-     ((if !(G 4).toRaw.q2.a then 1 else 0) + (if (G 4).toRaw.q2.a then 1 else 0)) +
-     ((if !(G 4).toRaw.q2.b then 1 else 0) + (if (G 4).toRaw.q2.b then 1 else 0)) +
-     ((if !(G 4).toRaw.q2.c then 1 else 0) + (if (G 4).toRaw.q2.c then 1 else 0)) +
-     ((if !(G 4).toRaw.q2.d then 1 else 0) + (if (G 4).toRaw.q2.d then 1 else 0)) +
-     ((if !(G 4).toRaw.q3.a then 1 else 0) + (if (G 4).toRaw.q3.a then 1 else 0)) +
-     ((if !(G 4).toRaw.q3.b then 1 else 0) + (if (G 4).toRaw.q3.b then 1 else 0)) +
-     ((if !(G 4).toRaw.q3.c then 1 else 0) + (if (G 4).toRaw.q3.c then 1 else 0)) +
-     ((if !(G 4).toRaw.q3.d then 1 else 0) + (if (G 4).toRaw.q3.d then 1 else 0))) := by
-    rw [sum_fin32]; unfold vertexDeg; dsimp only; ring
-  omega
+  rw [sum_fin32]
+  unfold vertexDeg
+  simp only [Nat.cast_add, ite_bool_toNat_int, toNat_not_int]
+  ring
 
 private lemma choose3_five_bools (a0 a1 a2 a3 a4 : Bool) :
     (if a0 && a1 && a2 then 1 else 0) + (if a0 && a1 && a3 then 1 else 0) +
@@ -2991,7 +2917,7 @@ private lemma face_b5Flip0_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
 private lemma vdeg_b5Flip0_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Flip0 G) (vmap_b5Flip0 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Flip0, b5Flip0, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
 private lemma checkFmapNb_b5Flip0 : checkFmapNb fmap_b5Flip0 = true := by decide
 private lemma faceBonus_b5Flip0_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Flip0 G) (fmap_b5Flip0 F) = faceCouplingBonus G F :=
@@ -3158,7 +3084,7 @@ private lemma face_b5Swap01_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
 private lemma vdeg_b5Swap01_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap01 G) (vmap_b5Swap01 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap01, b5Swap01, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
 private lemma checkFmapNb_b5Swap01 : checkFmapNb fmap_b5Swap01 = true := by decide
 private lemma faceBonus_b5Swap01_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap01 G) (fmap_b5Swap01 F) = faceCouplingBonus G F :=
@@ -3325,7 +3251,7 @@ private lemma face_b5Swap12_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
 private lemma vdeg_b5Swap12_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap12 G) (vmap_b5Swap12 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap12, b5Swap12, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
 private lemma checkFmapNb_b5Swap12 : checkFmapNb fmap_b5Swap12 = true := by decide
 private lemma faceBonus_b5Swap12_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap12 G) (fmap_b5Swap12 F) = faceCouplingBonus G F :=
@@ -3492,7 +3418,7 @@ private lemma face_b5Swap23_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
 private lemma vdeg_b5Swap23_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap23 G) (vmap_b5Swap23 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap23, b5Swap23, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
 private lemma checkFmapNb_b5Swap23 : checkFmapNb fmap_b5Swap23 = true := by decide
 private lemma faceBonus_b5Swap23_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap23 G) (fmap_b5Swap23 F) = faceCouplingBonus G F :=
@@ -3659,7 +3585,7 @@ private lemma face_b5Swap34_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
 private lemma vdeg_b5Swap34_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap34 G) (vmap_b5Swap34 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap34, b5Swap34, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
 private lemma checkFmapNb_b5Swap34 : checkFmapNb fmap_b5Swap34 = true := by decide
 private lemma faceBonus_b5Swap34_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap34 G) (fmap_b5Swap34 F) = faceCouplingBonus G F :=
