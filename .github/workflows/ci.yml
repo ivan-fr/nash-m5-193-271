@@ -1,0 +1,88 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  python-exact-verifiers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install NumPy
+        run: pip install numpy
+      - name: Exact rational Krawczyk certification of 193 <= mu_5
+        run: python3 verify_193_exact.py
+      - name: Exact integer verification of mu_5 <= 271 and all-m Vandermonde lift
+        run: python3 verify_upper_bound_271.py
+
+  lean4-formal-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Forbidden keyword audit (sorry, admit, native_decide, axiom)
+        run: |
+          if grep -rnE '\b(sorry|admit|native_decide|axiom)\b' lean/NashM5 lean/NashM5.lean; then
+            echo "ERROR: forbidden keyword found in Lean sources!"
+            exit 1
+          fi
+          echo "Forbidden keyword audit PASSED."
+      - name: Fetch Mathlib cache and build NashM5
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build NashM5 | tee /tmp/lean_build.log
+      - name: Strict axiom audit (20 theorems, standard axioms only)
+        working-directory: lean
+        run: |
+          lake env lean NashM5.lean 2>&1 | tee /tmp/axioms.log
+          python3 - <<'EOF'
+          import re
+          text = open("/tmp/axioms.log").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "NashM5.lower_bound_193",
+              "NashM5.lower_bound_193_nash",
+              "NashM5.q3_all_4096_verified",
+              "NashM5.q3_typeA_typeB_counts",
+              "NashM5.sMinQ3_le_slack",
+              "NashM5.q3_universal_charge_and_mod4",
+              "NashM5.typeB_missing_negative_squares",
+              "NashM5.typeA_valid_slack",
+              "NashM5.typeA_all_six_double_typeB_ge_12",
+              "NashM5.q5_defect_identity",
+              "NashM5.defect_ge_31_imp_mu5_le_271",
+              "NashM5.case_k2_03_vertex_excess_pair",
+              "NashM5.W2_univ_edge_identity",
+              "NashM5.W2_univ_dichotomy",
+              "NashM5.case_k5_defect_ge_31",
+              "NashM5.case_k0_vertex_excess_05_14",
+              "NashM5.vandermonde_defect_lift",
+              "NashM5.vandermonde_delta_even",
+              "NashM5.vandermonde_delta_odd",
+              "NashM5.concrete_upper_bounds",
+          }
+          found = set()
+          for line in text.splitlines():
+              m = re.match(r"^'([^']+)' depends on axioms: \[(.*)\]$", line.strip())
+              if m:
+                  thm, axs = m.group(1), {a.strip() for a in m.group(2).split(",") if a.strip()}
+                  assert axs <= allowed, f"Unexpected axioms for {thm}: {axs}"
+                  found.add(thm)
+              m0 = re.match(r"^'([^']+)' does not depend on any axioms$", line.strip())
+              if m0:
+                  found.add(m0.group(1))
+          missing = expected - found
+          assert not missing, f"Missing audited theorems: {missing}"
+          print(f"AXIOM AUDIT PASSED: all {len(expected)} theorems depend only on {sorted(allowed)}!")
+          EOF

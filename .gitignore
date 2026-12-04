@@ -1,0 +1,17 @@
+lean/.lake/
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+.DS_Store
+
+# Proprietary local discovery engines & private experiments (NEVER publish)
+rust/
+engine/
+private/
+search/
+scratch/
+*.local.*

@@ -1,0 +1,93 @@
+# Improved Bounds on Regular Nash Equilibria in Five- and Higher-Player Binary Games
+
+[![CI](https://github.com/ivan-fr/nash-m5-193-271/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/nash-m5-193-271/actions/workflows/ci.yml)
+
+**Author:** Ivan Besevic (ESIEE-IT, Pontoise, France — ORCID `0009-0004-4124-1465`)
+
+This repository contains the paper, exact standalone Python verifiers, certified box data, and Lean 4.36.0 formalization establishing:
+
+$$193 \;\le\; \mu_5 \;\le\; 271$$
+
+together with strictly improved upper bounds on $\mu_m$ (the maximum number of regular Nash equilibria in a nondegenerate $m$-player binary-action normal-form game) for **every** $m \ge 5$, strictly improving upon the recent bounds $191 \le \mu_5 \le 275$ and $\mu_6 \le 1845, \mu_7 \le 13427, \mu_8 \le 108961$ of `twinheterodox` (`hexagon:2612.00235v1`, December 2026).
+
+---
+
+## Main Results
+
+### 1. New Lower Bound: $193 \le \mu_5$
+
+An explicit integer 5-player binary payoff-difference table $T_{193}$ (stored in [`cert_193_boxes.json`](cert_193_boxes.json), [`lean/NashM5/Basic.lean`](lean/NashM5/Basic.lean), and Table 1 of [`paper/nash_m5_193_271.tex`](paper/nash_m5_193_271.tex)) achieves **193 regular Nash equilibria**:
+
+| Support size $k$ | 0 (pure) | 1 | 2 | 3 | 4 | 5 (completely mixed) | **Total** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Count $n_k$ | 16 | 0 | 40 | 40 | 56 | 41 | **193** |
+
+- 4-mixer facet breakdown across the 10 four-faces: `[2, 7, 6, 8, 6, 7, 2, 7, 2, 9]` (sum `56`, including a maximal `9`-equilibrium facet).
+- Minimum strict inactive margin $> 10.87$, minimum $|\det J_S| > 4.59 \times 10^6$, Harsanyi topological index sum $+1$.
+- End-to-end certified in **pure Lean 4.36.0** (`NashM5/Krawczyk.lean` + `NashM5/Cert193.lean`, zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only) AND independently verified in exact rational arithmetic by [`verify_193_exact.py`](verify_193_exact.py) (`< 0.5s`, worst Krawczyk contraction $q \le 8.24 \times 10^{-9}$).
+
+### 2. New Upper Bound: $\mu_5 \le 271$ ($L_5 \le 138$)
+
+Using an unconditional universal additive square charge $2 s_{\min}(F) \ge c_{\mathrm{univ},2}(F)$ across all 4096 sign patterns of $Q_3$, the exact tight-face congruence $2 s_{\min}(F) = c_{\mathrm{univ},2}(F) \implies h_F \equiv s_{\min}(F) \pmod{4}$, an elementary Type-A-to-Type-B square-coupling lower bound (no MILP/SAT), and an analytic edge-isoperimetric dichotomy on $Q_4$, we prove that every nondegenerate 5-player binary game satisfies:
+
+$$\sum_{F \in \mathcal{F}_3(Q_5)} s_F + \sum_{v \in Q_5} e_5(d_v) \;\ge\; 36 \implies L_5 = n_0 + n_2 + n_3 \;\le\; 138 \implies \mu_5 \;\le\; 271.$$
+
+### 3. All-$m$ Vandermonde 5-Face Defect Lifting ($m \ge 5$)
+
+Summing the 5-face defect lower bound $36$ over all $2^{m-5}\binom{m}{5}$ five-faces of $Q_m$ and applying the Vandermonde identity $E_5(m, d) = 2\binom{m}{5} - d\binom{m-1}{4} + \binom{d}{3}\binom{m-3}{2} - 6\binom{d}{5}$ cancels the cubic vertex term $\binom{d}{3}\binom{m-3}{2}$ identically and yields the closed-form reduction below `twinheterodox`'s $U_m$:
+
+$$10\,(U_m - L_m) \;\ge\; \begin{cases} 2^{m-5}\,m(m+9) & (m \ge 6 \text{ even}), \\ 2^{m-5}\,(m-1)(m+10) & (m \ge 5 \text{ odd}), \end{cases}$$
+
+giving a strict $\Theta(2^{m-5} m^2)$ improvement for **every** $m \ge 5$ (formalized completely in [`lean/NashM5/VandermondeLift.lean`](lean/NashM5/VandermondeLift.lean)):
+
+| $m$ | $U_m$ | Drop $\Delta_m$ | New $L_m \le$ | Prior $\mu_m \le$ (`twinheterodox`) | **New $\mu_m \le$** | Gain |
+|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 144 | 6 | 138 | 275 | **271** | $-4$ |
+| 6 | 512 | 18 | 494 | 1845 | **1827** | $-18$ |
+| 7 | 1648 | 41 | 1607 | 13427 | **13387** | $-40$ |
+| 8 | 4992 | 109 | 4883 | 108961 | **108851** | $-110$ |
+| 9 | 14336 | 244 | 14092 | 984873 | **984629** | $-244$ |
+| 10 | 39680 | 608 | 39072 | 9860517 | **9859909** | $-608$ |
+
+---
+
+## Verification Scope
+
+| Result / Component | Lean 4.36.0 (kernel, no `native_decide`) | Standalone Exact Python (no MILP/SAT) |
+|---|---|---|
+| Lower bound $193 \le \mu_5$ (`T193`) | End-to-end (`Basic.lean`, `Krawczyk.lean`, `Cert193.lean`) | `verify_193_exact.py` (`< 0.5s`, exact `Fraction`) |
+| Vandermonde lifting ($\forall m \ge 5$) | End-to-end (`VandermondeLift.lean`) | `verify_upper_bound_271.py` Step 4 |
+| $Q_3$ 4096-pattern audit, charges, mod-4 law, Type-A/B coupling, $Q_5$ defect identity, $Q_4$ dichotomy, Cases $k = 0$ and $k = 5$ | End-to-end (`UpperBound271.lean`) | `verify_upper_bound_271.py` Steps 1–3 |
+| Exhaustive finite sweeps for Cases $k \in \{1, 2, 3, 4\}$ | — | `verify_upper_bound_271.py` (`~9s`, pure integer arithmetic) |
+
+---
+
+## Reproducing All Checks
+
+### 1. Exact Python verifiers (zero external solvers; requires only Python 3 + NumPy)
+
+```bash
+python3 verify_193_exact.py
+python3 verify_upper_bound_271.py
+```
+
+### 2. Lean 4.36.0 formalization & axiom audit
+
+```bash
+cd lean
+lake exe cache get
+lake build NashM5
+```
+
+All 20 audited theorems in `lean/NashM5.lean` depend exclusively on `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, zero `admit`, zero `native_decide`, and zero custom axioms.
+
+---
+
+## Repository Contents
+
+- [`paper/nash_m5_193_271.tex`](paper/nash_m5_193_271.tex), [`paper/nash_m5_193_271.pdf`](paper/nash_m5_193_271.pdf): Complete paper with full proofs and Table of $T_{193}$.
+- [`cert_193_boxes.json`](cert_193_boxes.json): Exact dyadic rational box certificates ($2^{-48}$ radius, $2^{96}$ denominator) for all 193 equilibria of $T_{193}$.
+- [`verify_193_exact.py`](verify_193_exact.py): Standalone exact rational $\ell_\infty$-Krawczyk verifier (zero floats, zero external solvers).
+- [`verify_upper_bound_271.py`](verify_upper_bound_271.py): Standalone exact integer upper-bound verifier for all cases $k \in \{0, \dots, 5\}$ and all-$m$ lifting (zero MILP/SAT).
+- [`lean/NashM5/`](lean/NashM5/): Self-contained Lean 4.36.0 formalization (`Basic.lean`, `Krawczyk.lean`, `Cert193.lean`, `UpperBound271.lean`, `VandermondeLift.lean`, `NashM5.lean`).
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml): Automated CI running both Python verifiers, full Lean 4 build, axiom audit, and forbidden-keyword checks.
