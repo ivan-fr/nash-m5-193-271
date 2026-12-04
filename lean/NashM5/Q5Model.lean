@@ -154,11 +154,11 @@ lemma Bits16.ofFn_get (g : Bits16) : Bits16.ofFn g.get = g := by
 @[inline] def pop16 (g : Bits16) : ℕ :=
   popN4 g.q0 + popN4 g.q1 + popN4 g.q2 + popN4 g.q3
 
-lemma ite_bool_eq_toNat (b : Bool) [d : Decidable (b = true)] :
+lemma ite_bool_eq_toNat (b : Bool) {d : Decidable (b = true)} :
     @ite ℕ (b = true) d 1 0 = b.toNat := by
   cases b <;> cases d <;> simp_all
 
-lemma ite_bool_toNat_int (b : Bool) [d : Decidable (b = true)] :
+lemma ite_bool_toNat_int (b : Bool) {d : Decidable (b = true)} :
     ((@ite ℕ (b = true) d 1 0 : ℕ) : ℤ) = (b.toNat : ℤ) := by
   cases b <;> cases d <;> simp_all
 
@@ -2917,7 +2917,7 @@ private lemma face_b5Flip0_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
 private lemma vdeg_b5Flip0_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Flip0 G) (vmap_b5Flip0 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Flip0, b5Flip0, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; simp only [ite_bool_eq_toNat, Bool.not_not]; try ring)
 private lemma checkFmapNb_b5Flip0 : checkFmapNb fmap_b5Flip0 = true := by decide
 private lemma faceBonus_b5Flip0_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Flip0 G) (fmap_b5Flip0 F) = faceCouplingBonus G F :=
@@ -3084,7 +3084,7 @@ private lemma face_b5Swap01_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
 private lemma vdeg_b5Swap01_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap01 G) (vmap_b5Swap01 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap01, b5Swap01, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; simp only [ite_bool_eq_toNat, Bool.not_not]; try ring)
 private lemma checkFmapNb_b5Swap01 : checkFmapNb fmap_b5Swap01 = true := by decide
 private lemma faceBonus_b5Swap01_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap01 G) (fmap_b5Swap01 F) = faceCouplingBonus G F :=
@@ -3251,7 +3251,7 @@ private lemma face_b5Swap12_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
 private lemma vdeg_b5Swap12_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap12 G) (vmap_b5Swap12 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap12, b5Swap12, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; simp only [ite_bool_eq_toNat, Bool.not_not]; try ring)
 private lemma checkFmapNb_b5Swap12 : checkFmapNb fmap_b5Swap12 = true := by decide
 private lemma faceBonus_b5Swap12_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap12 G) (fmap_b5Swap12 F) = faceCouplingBonus G F :=
@@ -3418,7 +3418,7 @@ private lemma face_b5Swap23_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
 private lemma vdeg_b5Swap23_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap23 G) (vmap_b5Swap23 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap23, b5Swap23, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; simp only [ite_bool_eq_toNat, Bool.not_not]; try ring)
 private lemma checkFmapNb_b5Swap23 : checkFmapNb fmap_b5Swap23 = true := by decide
 private lemma faceBonus_b5Swap23_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap23 G) (fmap_b5Swap23 F) = faceCouplingBonus G F :=
@@ -3585,7 +3585,7 @@ private lemma face_b5Swap34_inv (G : Fin 5 → Bits16) (F : Fin 40) :
   · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
 private lemma vdeg_b5Swap34_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap34 G) (vmap_b5Swap34 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap34, b5Swap34, ite_bool_eq_toNat, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; (try simp only [Bool.not_not]); ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; dsimp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; simp only [ite_bool_eq_toNat, Bool.not_not]; try ring)
 private lemma checkFmapNb_b5Swap34 : checkFmapNb fmap_b5Swap34 = true := by decide
 private lemma faceBonus_b5Swap34_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap34 G) (fmap_b5Swap34 F) = faceCouplingBonus G F :=
