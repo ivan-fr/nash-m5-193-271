@@ -138,7 +138,7 @@ lemma k3_11_faceCharge_le (G : Fin 5 → Bits16) (hc3 : G 3 = constTrue16) (hc4 
 
 lemma k3_11_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k3_11_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k3_11_W (G 0) + k3_11_W (G 1) + k3_11_W (G 2) := by
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
+  rw [sum_fin40]
   unfold k3_11_faceCharge5 k3_11_W k3_11_ws0 k3_11_ws1 k3_11_ws2 k3_11_ws3
   dsimp only
   ring
@@ -638,7 +638,7 @@ lemma k3_20_faceCharge_le (G : Fin 5 → Bits16) (hc3 : G 3 = constTrue16) (hc4 
 
 lemma k3_20_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k3_20_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k3_20_W (G 0) + k3_20_W (G 1) + k3_20_W (G 2) := by
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
+  rw [sum_fin40]
   unfold k3_20_faceCharge5 k3_20_W k3_20_ws0 k3_20_ws1 k3_20_ws2 k3_20_ws3
   dsimp only
   ring

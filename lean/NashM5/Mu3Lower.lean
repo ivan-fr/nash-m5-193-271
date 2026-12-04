@@ -58,7 +58,7 @@ def T9 : Table3 := fun _ u =>
 private def p3 (x0 x1 x2 : ℝ) : Fin 3 → ℝ
   | ⟨0, _⟩ => x0 | ⟨1, _⟩ => x1 | ⟨2, _⟩ => x2
 
-private def eq9 : Fin 9 → (Fin 3 → ℝ)
+private noncomputable def eq9 : Fin 9 → (Fin 3 → ℝ)
   | ⟨0, _⟩ => p3 0 0 0
   | ⟨1, _⟩ => p3 0 1 1
   | ⟨2, _⟩ => p3 1 0 1
@@ -76,7 +76,7 @@ private lemma eq9_injective : Function.Injective eq9 := by
   have h2 : eq9 i 2 = eq9 j 2 := congrFun h 2
   fin_cases i <;> fin_cases j <;>
     simp only [eq9, p3] at h0 h1 h2 <;>
-    first | rfl | (exfalso; norm_num at h0 h1 h2)
+    first | rfl | (exfalso; first | norm_num at h0 | norm_num at h1 | norm_num at h2)
 
 private def supp0 : Fin 0 → Fin 3 := Fin.elim0
 private def supp12 : Fin 2 → Fin 3 | ⟨0, _⟩ => 1 | ⟨1, _⟩ => 2
@@ -97,31 +97,32 @@ private lemma eq9_has_regular (k : Fin 9) :
     det_ne_zero_of_mul_eq_one M 1 (by ext i; exact Fin.elim0 i)
   fin_cases k
   · refine ⟨0, supp0, fun r => Fin.elim0 r, fun r => Fin.elim0 r, ?_, hinv0 _⟩
-    intro i _; left; fin_cases i <;> simp [eq9, p3, delta3, oppIdx3, T9] <;> norm_num
+    intro i _; left; fin_cases i <;> simp [eq9, p3, delta3, oppIdx3, T9] <;> try norm_num
   · refine ⟨0, supp0, fun r => Fin.elim0 r, fun r => Fin.elim0 r, ?_, hinv0 _⟩
     intro i _; fin_cases i
-    · left; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
-    · right; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
-    · right; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
+    · left; simp [eq9, p3, delta3, oppIdx3, T9]; try norm_num
+    · right; simp [eq9, p3, delta3, oppIdx3, T9]; try norm_num
+    · right; simp [eq9, p3, delta3, oppIdx3, T9]; try norm_num
   · refine ⟨0, supp0, fun r => Fin.elim0 r, fun r => Fin.elim0 r, ?_, hinv0 _⟩
     intro i _; fin_cases i
-    · right; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
-    · left; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
-    · right; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
+    · right; simp [eq9, p3, delta3, oppIdx3, T9]; try norm_num
+    · left; simp [eq9, p3, delta3, oppIdx3, T9]; try norm_num
+    · right; simp [eq9, p3, delta3, oppIdx3, T9]; try norm_num
   · refine ⟨0, supp0, fun r => Fin.elim0 r, fun r => Fin.elim0 r, ?_, hinv0 _⟩
     intro i _; fin_cases i
-    · right; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
-    · right; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
-    · left; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
+    · right; simp [eq9, p3, delta3, oppIdx3, T9]; try norm_num
+    · right; simp [eq9, p3, delta3, oppIdx3, T9]; try norm_num
+    · left; simp [eq9, p3, delta3, oppIdx3, T9]; try norm_num
   · refine ⟨2, supp12, by intro a b h; fin_cases a <;> fin_cases b <;> simp_all [supp12], ?_, ?_, ?_⟩
     · intro r; fin_cases r <;> simp [supp12, eq9, p3, delta3, oppIdx3, T9] <;> norm_num
     · intro i hi; fin_cases i
       · right; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
       · exact absurd rfl (hi 0)
       · exact absurd rfl (hi 1)
-    · apply det_ne_zero_of_mul_eq_one _ (fun r c => if r = c then (0 : ℝ) else -(1 / 7 : ℝ))
-      ext r c; fin_cases r <;> fin_cases c <;>
-        simp [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, activeJacobian3, supp12, dDelta3, oppIdx3, eq9, p3, T9] <;>
+    · apply det_ne_zero_of_mul_eq_one _ (show Matrix (Fin 2) (Fin 2) ℝ from fun r c => if r = c then 0 else -(1 / 7 : ℝ))
+      ext r c; rw [Matrix.mul_apply, Fin.sum_univ_two]
+      fin_cases r <;> fin_cases c <;>
+        simp [Matrix.one_apply, activeJacobian3, supp12, dDelta3, oppIdx3, eq9, p3, T9] <;>
         norm_num
   · refine ⟨2, supp02, by intro a b h; fin_cases a <;> fin_cases b <;> simp_all [supp02], ?_, ?_, ?_⟩
     · intro r; fin_cases r <;> simp [supp02, eq9, p3, delta3, oppIdx3, T9] <;> norm_num
@@ -129,9 +130,10 @@ private lemma eq9_has_regular (k : Fin 9) :
       · exact absurd rfl (hi 0)
       · right; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
       · exact absurd rfl (hi 1)
-    · apply det_ne_zero_of_mul_eq_one _ (fun r c => if r = c then (0 : ℝ) else -(1 / 7 : ℝ))
-      ext r c; fin_cases r <;> fin_cases c <;>
-        simp [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, activeJacobian3, supp02, dDelta3, oppIdx3, eq9, p3, T9] <;>
+    · apply det_ne_zero_of_mul_eq_one _ (show Matrix (Fin 2) (Fin 2) ℝ from fun r c => if r = c then 0 else -(1 / 7 : ℝ))
+      ext r c; rw [Matrix.mul_apply, Fin.sum_univ_two]
+      fin_cases r <;> fin_cases c <;>
+        simp [Matrix.one_apply, activeJacobian3, supp02, dDelta3, oppIdx3, eq9, p3, T9] <;>
         norm_num
   · refine ⟨2, supp01, by intro a b h; fin_cases a <;> fin_cases b <;> simp_all [supp01], ?_, ?_, ?_⟩
     · intro r; fin_cases r <;> simp [supp01, eq9, p3, delta3, oppIdx3, T9] <;> norm_num
@@ -139,23 +141,26 @@ private lemma eq9_has_regular (k : Fin 9) :
       · exact absurd rfl (hi 0)
       · exact absurd rfl (hi 1)
       · right; simp [eq9, p3, delta3, oppIdx3, T9]; norm_num
-    · apply det_ne_zero_of_mul_eq_one _ (fun r c => if r = c then (0 : ℝ) else -(1 / 7 : ℝ))
-      ext r c; fin_cases r <;> fin_cases c <;>
-        simp [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, activeJacobian3, supp01, dDelta3, oppIdx3, eq9, p3, T9] <;>
+    · apply det_ne_zero_of_mul_eq_one _ (show Matrix (Fin 2) (Fin 2) ℝ from fun r c => if r = c then 0 else -(1 / 7 : ℝ))
+      ext r c; rw [Matrix.mul_apply, Fin.sum_univ_two]
+      fin_cases r <;> fin_cases c <;>
+        simp [Matrix.one_apply, activeJacobian3, supp01, dDelta3, oppIdx3, eq9, p3, T9] <;>
         norm_num
   · refine ⟨3, supp012, Function.injective_id, ?_, ?_, ?_⟩
     · intro r; fin_cases r <;> simp [supp012, eq9, p3, delta3, oppIdx3, T9] <;> norm_num
     · intro i hi; exact absurd rfl (hi i)
-    · apply det_ne_zero_of_mul_eq_one _ (fun r c => if r = c then -(1 / 2 : ℝ) else (1 / 2 : ℝ))
-      ext r c; fin_cases r <;> fin_cases c <;>
-        simp [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three, activeJacobian3, supp012, dDelta3, oppIdx3, eq9, p3, T9] <;>
+    · apply det_ne_zero_of_mul_eq_one _ (show Matrix (Fin 3) (Fin 3) ℝ from fun r c => if r = c then -(1 / 2 : ℝ) else (1 / 2 : ℝ))
+      ext r c; rw [Matrix.mul_apply, Fin.sum_univ_three]
+      fin_cases r <;> fin_cases c <;>
+        simp [Matrix.one_apply, activeJacobian3, supp012, dDelta3, oppIdx3, eq9, p3, T9] <;>
         norm_num
   · refine ⟨3, supp012, Function.injective_id, ?_, ?_, ?_⟩
     · intro r; fin_cases r <;> simp [supp012, eq9, p3, delta3, oppIdx3, T9] <;> norm_num
     · intro i hi; exact absurd rfl (hi i)
-    · apply det_ne_zero_of_mul_eq_one _ (fun r c => if r = c then (1 / 2 : ℝ) else -(1 / 2 : ℝ))
-      ext r c; fin_cases r <;> fin_cases c <;>
-        simp [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three, activeJacobian3, supp012, dDelta3, oppIdx3, eq9, p3, T9] <;>
+    · apply det_ne_zero_of_mul_eq_one _ (show Matrix (Fin 3) (Fin 3) ℝ from fun r c => if r = c then (1 / 2 : ℝ) else -(1 / 2 : ℝ))
+      ext r c; rw [Matrix.mul_apply, Fin.sum_univ_three]
+      fin_cases r <;> fin_cases c <;>
+        simp [Matrix.one_apply, activeJacobian3, supp012, dDelta3, oppIdx3, eq9, p3, T9] <;>
         norm_num
 
 /-- **Self-contained lower bound `9 ≤ μ_3`:** `T_9` has 9 distinct regular Nash equilibria. -/

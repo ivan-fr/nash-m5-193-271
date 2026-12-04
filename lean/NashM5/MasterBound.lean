@@ -64,8 +64,8 @@ theorem case_k1_04_Q5 (G : Fin 5 → Bits16)
     (hc3 : G 3 = constTrue16) (hc4 : G 4 = constTrue16) :
     31 ≤ totalCoupledDefect G := by
   have hve : 48 = totalE5 G := by
-    unfold totalE5; simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
-    unfold vertexDeg; simp only [hc1, hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.not_true, Bool.not_false, ↓reduceIte, Nat.add_zero]
+    unfold totalE5; rw [sum_fin32]
+    unfold vertexDeg; dsimp only; simp only [hc1, hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.not_true, Bool.not_false, ↓reduceIte, Nat.add_zero]
     have hpair : ∀ a : Bool, e5 (if !a then 1 else 0) + e5 ((if a then 1 else 0) + 1 + 1 + 1 + 1) = 3 := by
       intro a; cases a <;> decide
     have hu0 := hpair (G 0).q0.a
@@ -205,7 +205,7 @@ lemma k1_13_faceCharge_le (G : Fin 5 → Bits16) (hc1 : G 1 = constTrue16) (hc2 
 
 lemma k1_13_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k1_13_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k1_13_W (G 0) := by
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
+  rw [sum_fin40]
   unfold k1_13_faceCharge5 k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3
   dsimp only
   ring
@@ -420,7 +420,7 @@ lemma k1_22_faceCharge_le (G : Fin 5 → Bits16) (hc1 : G 1 = constTrue16) (hc2 
 
 lemma k1_22_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k1_22_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k1_22_W (G 0) := by
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
+  rw [sum_fin40]
   unfold k1_22_faceCharge5 k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3
   dsimp only
   ring
@@ -554,7 +554,7 @@ lemma vertexDeg_le_five (G : Fin 5 → Bits16) (v : Fin 32) : vertexDeg G v ≤ 
 
 lemma sum_cUniv2_eq_sum_W2_univ (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, cUniv2Pat (facePat G F).val) = ∑ p : Fin 5, W2_univ (G p).get := by
-  simp only [facePat_cUniv2_eq, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
+  simp only [facePat_cUniv2_eq]; rw [sum_fin40, sum_fin5]
   unfold faceRawBits Bits16.toRaw N4.xorPar W2_univ sumSq24 Bits16.get; dsimp only
   simp only [Bool.not_not, sqUniv2_not]
   ring

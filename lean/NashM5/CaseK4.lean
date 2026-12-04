@@ -128,7 +128,7 @@ lemma k4_10_faceCharge_le (G : Fin 5 → Bits16) (hc4 : G 4 = constTrue16) (F : 
 
 lemma k4_10_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k4_10_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k4_10_W (G 0) + k4_10_W (G 1) + k4_10_W (G 2) + k4_10_W (G 3) := by
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
+  rw [sum_fin40]
   unfold k4_10_faceCharge5 k4_10_W k4_10_ws0 k4_10_ws1 k4_10_ws2 k4_10_ws3
   dsimp only
   ring
