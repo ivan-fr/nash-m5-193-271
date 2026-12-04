@@ -65,8 +65,10 @@ theorem case_k1_04_Q5 (G : Fin 5 → Bits16)
     31 ≤ totalCoupledDefect G := by
   have hve : 48 = totalE5 G := by
     unfold totalE5; rw [sum_fin32]
-    unfold vertexDeg; dsimp only; simp only [hc1, hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.not_true, Bool.not_false, ↓reduceIte, Nat.add_zero]
-    have hpair : ∀ a : Bool, e5 (if !a then 1 else 0) + e5 ((if a then 1 else 0) + 1 + 1 + 1 + 1) = 3 := by
+    unfold vertexDeg; dsimp only
+    simp only [ite_bool_eq_toNat]
+    simp only [hc1, hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.not_true, Bool.not_false, Bool.toNat_true, Bool.toNat_false, Nat.add_zero]
+    have hpair : ∀ a : Bool, e5 (!a).toNat + e5 (a.toNat + 1 + 1 + 1 + 1) = 3 := by
       intro a; cases a <;> decide
     have hu0 := hpair (G 0).q0.a
     have hu1 := hpair (G 0).q0.b
@@ -84,7 +86,7 @@ theorem case_k1_04_Q5 (G : Fin 5 → Bits16)
     have hu13 := hpair (G 0).q3.b
     have hu14 := hpair (G 0).q3.c
     have hu15 := hpair (G 0).q3.d
-    simp only [Bool.not_not, ite_bool_eq_toNat] at *
+    simp only [Bool.not_not] at *
     linarith
   unfold totalCoupledDefect; omega
 

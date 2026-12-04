@@ -478,10 +478,11 @@ lemma k2_03_sum_charge_and_e5 (G : Fin 5 → Bits16)
     k2_03_W (G 0) + k2_03_W (G 1) ≤ (∑ F : Fin 40, k2_03_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) + 2 * totalE5 G := by
   have hve : 3 * (pop16 (G 0) + pop16 (G 1)) ≤ 2 * totalE5 G := by
     unfold totalE5; rw [sum_fin32]
-    unfold vertexDeg; dsimp only; simp only [hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.not_true, Bool.not_false]
-    unfold pop16 popN4
-    have hodd : ∀ a b : Bool, (if a then 1 else 0) + (if b then 1 else 0) ≤ 2 * e5 ((if a then 1 else 0) + (if b then 1 else 0) + 1 + 1 + 1) := by intro a b; cases a <;> cases b <;> decide
-    have heven : ∀ a b : Bool, 2 * ((if a then 1 else 0) + (if b then 1 else 0)) ≤ 2 * e5 ((if !a then 1 else 0) + (if !b then 1 else 0)) := by intro a b; cases a <;> cases b <;> decide
+    unfold vertexDeg pop16 popN4; dsimp only
+    simp only [ite_bool_eq_toNat]
+    simp only [hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.not_true, Bool.not_false, Bool.toNat_true, Bool.toNat_false, Nat.add_zero]
+    have hodd : ∀ a b : Bool, a.toNat + b.toNat ≤ 2 * e5 (a.toNat + b.toNat + 1 + 1 + 1) := by intro a b; cases a <;> cases b <;> decide
+    have heven : ∀ a b : Bool, 2 * (a.toNat + b.toNat) ≤ 2 * e5 ((!a).toNat + (!b).toNat) := by intro a b; cases a <;> cases b <;> decide
     have hv0 := heven (G 0).q0.a (G 1).q0.a
     have hv1 := hodd (G 0).q0.b (G 1).q0.b
     have hv2 := hodd (G 0).q0.c (G 1).q0.c
@@ -514,7 +515,7 @@ lemma k2_03_sum_charge_and_e5 (G : Fin 5 → Bits16)
     have hv29 := heven (G 0).q3.b (G 1).q3.b
     have hv30 := heven (G 0).q3.c (G 1).q3.c
     have hv31 := hodd (G 0).q3.d (G 1).q3.d
-    simp only [Bool.not_not, Bool.not_true, Bool.not_false, ↓reduceIte, Nat.add_zero, ite_bool_eq_toNat] at *
+    simp only [Bool.not_not] at *
     linarith
   have hfc : (∑ F : Fin 40, k2_03_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) + 3 * (pop16 (G 0) + pop16 (G 1)) = k2_03_W (G 0) + k2_03_W (G 1) := by
     rw [sum_fin40]
