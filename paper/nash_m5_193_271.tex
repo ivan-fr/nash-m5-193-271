@@ -43,10 +43,12 @@ in Five- and Higher-Player Binary Games}
 
 \begin{abstract}
 Let $\mu_m$ denote the maximum number of regular (isolated) Nash equilibria in a nondegenerate
-$m$-player binary-action normal-form game. Recently, \texttt{twinheterodox} established
+$m$-player binary-action normal-form game. For $m = 5$, Hertling and Vuji\'c
+(\texttt{arXiv:2412.17890}) constructed games with $185$ equilibria (and conjectured optimality),
+and recently \texttt{twinheterodox} (\texttt{hexagon:2612.00235v1}) established
 $191 \le \mu_5 \le 275$ together with upper bounds on $\mu_m$ for $m \ge 6$ via 3-face defect
-summation on the hypercube $Q_m$. We tighten both sides for $m = 5$ and improve the general
-upper bound for every $m \ge 5$:
+summation on the hypercube $Q_m$. We tighten both sides for $m = 5$ and establish a
+self-contained, strictly improved upper bound for every $m \ge 5$:
 \begin{enumerate}
   \item \textbf{Lower bound ($193 \le \mu_5$).} We construct an explicit integer five-player
   binary game $T_{193}$ with $193$ regular Nash equilibria, distributed by support size
@@ -104,20 +106,24 @@ $d_2 = 1$, $d_3 = 2$, $d_4 = 9$, $d_5 = 44$), so for a nondegenerate game:
 \[
   n_k \;\le\; 2^{m-k}\binom{m}{k} d_k \qquad (0 \le k \le m),
 \]
-with $n_1 = 0$. The exact values are known for $m \le 4$: $\mu_2 = 3$, $\mu_3 = 9$, and
-$\mu_4 = 45$ (the lower bound $45 \le \mu_4$ via Hertling--Vuji\'c~\cite{HertlingVujic2026}
-and Besevic~\cite{Besevic2026Exact45}, and the matching upper bound $\mu_4 \le 45$ proved via
-3-face sign analysis in~\cite{Besevic2026Exact45}).
+with $n_1 = 0$. The exact values are known for $m \le 4$: $\mu_2 = 3$, $\mu_3 = 9$ (the lower
+bound $9 \le \mu_3$ is classical~\cite{McKelveyMcLennan1997}; we include a self-contained
+proof of $\mu_3 \le 9$ in Lemma~\ref{lem:q3_charges}), and $\mu_4 = 45$~\cite{Besevic2026Exact45}.
+In December~2024, Hertling and Vuji\'c~\cite{HertlingVujic2024} constructed explicit binary games
+attaining $37$ equilibria for $m = 4$ and $185$ for $m = 5$ (printed as $187$ in their summary
+table) and conjectured that their construction is optimal for all $m$. Both $\mu_4 = 45$ and
+subsequent five-player constructions refute this conjecture.
 
 For $m = 5$, the face-by-face B\'ezout bound gives $\mu_5 \le 32 + 0 + 80 + 80 + 90 + 44 = 326$
-(or $325$ by oddness). In December~2026, \texttt{twinheterodox}~\cite{Twinheterodox2026} made a
-substantial breakthrough by establishing
+(or $325$ by oddness). In December~2026, \texttt{twinheterodox}~\cite{Twinheterodox2026}
+established
 \[
   191 \;\le\; \mu_5 \;\le\; 275,
 \]
-showing $L_5 = n_0 + n_2 + n_3 \le 142$ via 3-face sign patterns on $Q_5$ and proving a general
+showing $L_5 = n_0 + n_2 + n_3 \le 142$ via 3-face sign patterns on $Q_5$ and giving a general
 3-face upper bound $L_m \le U_m$ for all $m \ge 5$ (yielding $\mu_6 \le 1845$, $\mu_7 \le 13427$,
-$\mu_8 \le 108961$).
+$\mu_8 \le 108961$). All derivations in the present paper---including $\mu_3 \le 9$, the 3-face
+baseline $L_m \le U_m$, and our all-$m$ improvement---are completely self-contained.
 
 In this paper we improve both bounds for $m = 5$ and every upper bound for $m \ge 5$:
 
@@ -143,13 +149,14 @@ Together with $n_1 = 0$, $n_4 \le 90$, $n_5 \le 44$, and Harsanyi's oddness theo
 \end{theorem}
 
 \begin{theorem}[Vandermonde 5-face defect lifting for all $m \ge 5$]\label{thm:lift}
-For every $m \ge 5$, let $U_m$ denote the 3-face low-support bound
+For every $m \ge 5$, let $U_m$ denote the self-contained 3-face low-support bound
+(derived in Proposition~\ref{prop:self_contained_Um} below and matching~\cite{Twinheterodox2026})
 \begin{align*}
   U_m &\;=\; \frac{2(2m+1)F_m - 2^m a_m}{2(m-2)},
   \qquad F_m = 2^{m-3}\binom{m}{3}, \\
-  a_m &\;=\; \binom{\lfloor m/2 \rfloor}{3} + \Bigl(\frac{m}{2} - \lfloor m/2 \rfloor\Bigr)\binom{\lfloor m/2 \rfloor}{2},
+  a_m &\;=\; \binom{\lfloor m/2 \rfloor}{3} + \Bigl(\frac{m}{2} - \lfloor m/2 \rfloor\Bigr)\binom{\lfloor m/2 \rfloor}{2}.
 \end{align*}
-of~\cite{Twinheterodox2026}. Then every nondegenerate $m$-player binary game satisfies
+Then every nondegenerate $m$-player binary game satisfies
 $L_m = n_0 + n_2 + n_3 \le U_m - \Delta_m$, where
 \begin{equation}\label{eq:delta_m}
   \Delta_m \;=\;
@@ -172,17 +179,23 @@ external MILP or SAT solvers:
   with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms
   \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, as well as independently
   by the exact rational Python verifier \texttt{verify\_193\_exact.py} ($< 0.5$\,s).
-  \item Theorem~\ref{thm:lift} (the Vandermonde identity, pointwise nonlinear inequality,
-  closed-form even/odd reductions~\eqref{eq:delta_m}, and concrete bounds for $m = 5, \dots, 10$)
-  is formalized completely in Lean~4.36.0 (module \texttt{VandermondeLift.lean}).
-  \item For Theorem~\ref{thm:upper5}, the exhaustive $4096$-pattern $Q_3$ classification,
-  unconditional universal charge, exact tight mod-$4$ law, two-constant sharp charge,
-  Type-A/Type-B coupling bounds, $Q_5$ defect identity, $Q_4$ universal-charge dichotomy,
-  and Cases $k = 0$ and $k = 5$ (plus the Case $k = 2$ $(0{+}3)$ vertex-excess lemma) are
-  formalized in Lean~4.36.0 (module \texttt{UpperBound271.lean}), while the exhaustive finite
-  sweeps over charge-filtered candidates for Cases $k \in \{1, 2, 3, 4\}$ are verified in exact
-  integer arithmetic by the standalone script \texttt{verify\_upper\_bound\_271.py}
-  ($\approx 9$\,s), which runs alongside the full Lean~4 build in continuous integration.
+  \item Theorem~\ref{thm:lift} (including the non-negativity $e_m(d) \ge 0$, the Vandermonde
+  identity, pointwise nonlinear inequality, closed-form even/odd reductions~\eqref{eq:delta_m},
+  and concrete bounds for $m = 5, \dots, 10$) is formalized completely in Lean~4.36.0
+  (module \texttt{VandermondeLift.lean}).
+  \item For Theorem~\ref{thm:upper5}, the exhaustive $4096$-pattern $Q_3$ classification
+  (including $\mu_3 \le 9$), unconditional universal charge, exact tight mod-$4$ law,
+  two-constant sharp charge, subgame-vs-full-game Type-A/Type-B coupling bounds, $Q_5$ defect
+  identity, $Q_4$ universal-charge dichotomy, and Cases $k = 0$, $k = 1$ (all three splits
+  $0{+}4$, $1{+}3$, $2{+}2$), and $k = 5$ (plus the Case $k = 2$ $(0{+}3)$ vertex-excess lemma)
+  are formalized in Lean~4.36.0 (module \texttt{UpperBound271.lean}; $26$ audited theorems in
+  total across all modules). The exhaustive finite sweeps over charge-filtered candidates for
+  Cases $k \in \{2, 3, 4\}$ (as well as independent rechecks of $k \in \{0, 1, 5\}$) are
+  cross-checked in exact integer arithmetic by two completely independent standalone scripts:
+  \texttt{verify\_upper\_bound\_271.py} ($\approx 10$\,s, NumPy) and
+  \texttt{verify\_upper\_bound\_271\_independent.py} ($\approx 4$\,s, pure Python standard
+  library, zero external dependencies), both running alongside the full Lean~4 build in
+  continuous integration.
 \end{itemize}
 \end{remark}
 
@@ -230,11 +243,11 @@ with $10$ four-mixer facet counts $(2, 7, 6, 8, 6, 7, 2, 7, 2, 9)$ (summing to $
 a maximal $9$-equilibrium facet, compared with $52$ four-mixers in~\cite{Twinheterodox2026}).
 Across all $193$ equilibria, the minimum strict inactive margin is $\min |\Delta_i(x^*)| > 10.87$,
 the minimum active Jacobian determinant magnitude is $\min |\det J_S(x^*)| > 4.59 \times 10^6$,
+the minimum pairwise Euclidean separation exceeds $0.0094$,
 and the Harsanyi topological index sum over all $193$ equilibria equals $+1$.
-Independent complex root counting on the 5D multilinear system and all $10$ four-faces accounts
-for all $44/44$ complex roots in 5D ($41$ real in $(0,1)^5$) and all $90/90$ complex roots on
-the $10$ four-faces ($56$ passing the strict inactive sign condition), confirming that $193$ is
-the exact total number of Nash equilibria of $T_{193}$.
+This strictly exceeds the $185$-equilibrium construction of Hertling and
+Vuji\'c~\cite{HertlingVujic2024} (refuting their optimality conjecture for $m = 5$) and improves
+upon the $191$-equilibrium game of~\cite{Twinheterodox2026}.
 
 \subsection{Certified $\ell_\infty$-Krawczyk Proof of Theorem~\ref{thm:lower}}
 
@@ -373,10 +386,14 @@ from the other three, recording the majority sign), \textup{\texttt{edge2}} (two
 $-1$ forming adjacent pairs), or \textup{\texttt{diag2}} (two $+1$ and two $-1$ forming
 opposite corners). Then across all $4096$ patterns:
 \begin{enumerate}
-  \item $s_{\min}(F) = 0$ holds for exactly $8$ patterns: $2$ \emph{Type-A} patterns
-  (all three rows \textup{\texttt{const}} with equal sign, $h_F = 4$, $n_+ = 0$, $n_- = 6$)
+  \item \textup{($\mu_3 \le 9$ and zero-slack patterns)}
+  Every Harsanyi-valid tuple $(h_F, p, n, c_3, \iota_3)$ satisfies $h_F + p + n + c_3 \le 9$,
+  giving a self-contained proof of $\mu_3 \le 9$ (formalized as
+  \texttt{mu3\_\allowbreak le\_\allowbreak nine}). Moreover, $s_{\min}(F) \ge 0$ for every
+  pattern, and $s_{\min}(F) = 0$ holds for exactly $8$ patterns: $2$ \emph{Type-A} patterns
+  (all three rows \textup{\texttt{const}} with equal sign; $h_F = 4$, $n_+ = 0$, $n_- = 6$)
   and $6$ \emph{Type-B} patterns (all three rows \textup{\texttt{const}} with two equal and one
-  opposite sign, $h_F = 0$, $n_+ = 4$, $n_- = 2$).
+  opposite sign; $h_F = 0$, $n_+ = 4$, $n_- = 2$).
   \item \textup{(Unconditional universal charge)} Setting
   $c_{\mathrm{univ},2}(\texttt{const}, \texttt{wt1}, \texttt{edge2}, \texttt{diag2}) = (0, 2, 1, 6)$,
   every pattern $F$ satisfies
@@ -415,11 +432,13 @@ elementary lemma captures this coupling without linear programming:
 \begin{enumerate}
   \item Let $G$ be a Type-B 3-face ($h_G = 0$, $n_+ = 4$, $n_- = 2$). If $m_G \in \{0, 1, 2\}$ of
   the two negative-index squares of $G$ fail to host a full-game 2-mixer, then $s_G \ge 2 m_G$.
-  \item Let $F$ be a Type-A 3-face ($h_F = 4$, $n_+ = 0$, $n_- = 6$) hosting $r \le 6$ full-game
-  2-mixers and $q_3$ full-game 3-mixers. Then $r \le 4$, and every valid $(q_3, r)$ satisfies:
-  $(q_3 = 2, r = 3, s_F = 0)$, $(q_3 = 1, r \in \{2, 4\}, s_F = 12 - 2r)$, or
-  $(q_3 = 0, r = 3, s_F = 12)$. In particular, at least $6 - r \ge 2$ (and $3$ when $q_3 = 2$)
-  of the six squares of $F$ are absent from the full game.
+  \item Let $F$ be a Type-A 3-face ($h_F = 4$, $n_+ = 0$, $n_- = 6$) hosting $r$ full-game
+  2-mixers and $q_3$ full-game 3-mixers. Then $q_3 \in \{0, 1, 2\}$ with
+  $(q_3 = 2 \implies r \le 3,\, s_F = 6 - 2r)$,
+  $(q_3 = 1 \implies r \le 4,\, s_F = 12 - 2r)$, and
+  $(q_3 = 0 \implies r \le 4,\, s_F = 18 - 2r)$.
+  In particular, at least $6 - r \ge 2$ (and $3$ when $q_3 = 2$) of the six squares of $F$ fail
+  to host a full-game 2-mixer.
   \item Let $\mathcal{A}$ be a set of parallel Type-A 3-faces (sharing the same active triple).
   All squares belonging to faces in $\mathcal{A}$ are pairwise distinct, and whenever a square
   $Q \subset F \in \mathcal{A}$ lies in a Type-B neighbor 3-face $G$, $Q$ is one of the two
@@ -429,31 +448,56 @@ elementary lemma captures this coupling without linear programming:
   \[
     \sum_{F \in \mathcal{F}_3(Q_5)} s_F
     \;\ge\; \sum_{F \in \mathcal{F}_3(Q_5)} s_{\min}(F)
-    \;+\; \sum_{F \in \mathcal{A}} \min_{\substack{(q_3, r)\text{ valid on }F}}
-      \Bigl( s_F(q_3, r) + \sum_{j=1}^{6-r} w_j(F) \Bigr).
+    \;+\; \sum_{F \in \mathcal{A}}
+      \min\Bigl(\sum_{j=1}^{3} w_j(F),\; 4 + \sum_{j=1}^{2} w_j(F)\Bigr).
   \]
+  In particular, if every square $Q \subset F$ has $w(Q) = 4$ (resp.\ $w(Q) \ge 2$), then $F$
+  contributes at least $12$ (resp.\ $6$) to the coupled slack.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-(1) On a Type-B face $G$, $h_G = 0$, $p \le 4$, $n \le 2 - m_G$, and $p - n + \iota_3 = 1$.
-For $c_3 = 2$ ($\iota_3 = 0$), $p = n + 1 \le 3 - m_G$, so
-$2(p + n) + 6 c_3 = 4n + 14 \le 22 - 4 m_G \le 22 - 2 m_G$.
-For $c_3 = 1$ ($\iota_3 = \pm 1$), $p + n \le 2 n + 2 \le 6 - 2 m_G$, so
-$2(p + n) + 6 \le 18 - 4 m_G \le 22 - 2 m_G$ (and for $m_G = 0$, $2(4 + 2) + 6 = 18 \le 22$).
-For $c_3 = 0$, $2(p + n) \le 12 \le 22 - 2 m_G$.
+We distinguish the 3-player \emph{subgame} equilibrium counts $(p^*, n^*, q_3^*, \iota_3^*)$ on a
+3-face (to which Harsanyi's index identity applies directly) from the \emph{full-game} counts
+$(p, n, q_3)$ of equilibria lying in that face that also satisfy the inactive best-response
+inequalities of the remaining players outside the face. Every full-game equilibrium on the face
+is a subgame equilibrium, so $p \le p^*$, $n \le n^*$, and $q_3 \le q_3^*$.
 
-(2) Immediate from $4 - r + \iota_3 = 1$ with $\iota_3 = 0$ ($c_3 \in \{0, 2\}$) and
-$\iota_3 \in \{+1, -1\}$ ($c_3 = 1$).
+(1) On a Type-B face $G$, the subgame satisfies $h_G = 0$, $p^* \le 4$, $n^* \le 2$, and
+$p^* - n^* + \iota_3^* = 1$, while the missing negative squares force $n \le 2 - m_G$.
+\begin{itemize}
+  \item If $q_3^* = 2$ ($\iota_3^* = 0$), then $p \le p^* = n^* + 1 \le 3$, so
+  $2(p + n) + 6 q_3 \le 2(3 + 2 - m_G) + 12 = 22 - 2 m_G$.
+  \item If $q_3^* = 1$ ($\iota_3^* \in \{+1, -1\}$), then $p \le p^* \le 4$, so
+  $2(p + n) + 6 q_3 \le 2(4 + 2 - m_G) + 6 = 18 - 2 m_G \le 22 - 2 m_G$.
+  \item If $q_3^* = 0$ ($\iota_3^* = 0$), then $p \le p^* = n^* + 1 \le 3$, so
+  $2(p + n) + 6 q_3 \le 2(3 + 2 - m_G) = 10 - 2 m_G \le 22 - 2 m_G$.
+\end{itemize}
+In all three branches, $s_G = 22 - (2(p + n) + 6 q_3) \ge 2 m_G$, which is formalized in
+Lean~4 as \texttt{typeB\_\allowbreak missing\_\allowbreak negative\_\allowbreak squares}.
+
+(2) On a Type-A face $F$, the subgame satisfies $4 - n^* + \iota_3^* = 1$, so $n^* = 3$ when
+$q_3^* \in \{0, 2\}$ ($\iota_3^* = 0$) and $n^* \in \{2, 4\}$ when $q_3^* = 1$
+($\iota_3^* \in \{+1, -1\}$). From $r = n \le n^*$ and $q_3 \le q_3^*$:
+if $q_3 = 2$ then necessarily $q_3^* = 2$, so $r \le 3$ and $s_F = 6 - 2r$;
+if $q_3 \in \{0, 1\}$ then $r \le \max n^* = 4$ and $s_F = 18 - 6 q_3 - 2r$
+(formalized as \texttt{typeA\_valid\_slack}).
 
 (3) Two parallel 3-faces in $\mathcal{A}$ have disjoint vertex sets, so their squares are
 pairwise distinct. On a Type-A face $F$, all three active players are \textup{\texttt{const}}
 with the same parity-twisted sign $\lambda$, so any square $Q \subset F$ has two active players
 with equal constant sign $\lambda$; in any Type-B 3-face $G$ containing $Q$, the third active
 player of $G$ must have sign $-\lambda$, which identifies $Q$ as one of the two negative-index
-squares of $G$. Because $s_{\min}(F) = s_{\min}(G) = 0$ and the bound $s_G \ge 2 m_G$ adds $+2$
-independently for each distinct missing negative square of $G$, summing over $F \in \mathcal{A}$
-avoids any double-counting.
+squares of $G$. Because $s_{\min}(F) = s_{\min}(G) = 0$ and part~(1) adds $+2$ independently for
+each distinct missing negative square of $G$, each $F \in \mathcal{A}$ contributes at least
+$s_F(q_3, r) + \sum_{j=1}^{6-r} w_j(F)$ without double-counting. For fixed $q_3$, increasing $r$
+by $1$ changes this quantity by $-2 - w_{6-r}(F) \le -2 < 0$, so the minimum over all valid
+full-game pairs $(q_3, r)$ is attained at the boundary pairs $(q_3, r) = (2, 3)$ (value
+$\sum_{j=1}^3 w_j(F)$) or $(q_3, r) = (1, 4)$ (value $4 + \sum_{j=1}^2 w_j(F)$, strictly smaller
+than $(0, 4)$ which gives $10 + \sum_{j=1}^2 w_j(F)$). Setting $w_j(F) = 4$ (resp.\ $w_j(F) \ge 2$)
+gives $\min(12, 12) = 12$ (resp.\ $\min(6, 8) = 6$), formalized as
+\texttt{typeA\_all\_six\_double\_typeB\_ge\_12} and
+\texttt{typeA\_all\_six\_single\_typeB\_ge\_6}.
 \end{proof}
 
 \subsection{Universal-Charge Dichotomy on $Q_4$}
@@ -559,10 +603,38 @@ and $\mu_5 \le 271$.
   for a total defect $\ge 4 \cdot 12 = 48 \ge 31$. (Formalized in Lean~4.)
 
   \item \textbf{Case $k = 1$ (one nonconstant player $g_0$, splits $0{+}4$, $1{+}3$, $2{+}2$).}
-  All $65534$ nonconstant functions $g_0 : Q_4 \to \{0, 1\}$ are evaluated directly. For
-  $0{+}4$ and $1{+}3$, every candidate already has $\sum_F s_{\min}(F) + \sum_v e_5(d_v) \ge 48$.
-  For $2{+}2$, exactly $32$ candidates have face-only defect $\le 30$; applying
-  Lemma~\ref{lem:coupling}(3) yields minimum coupled defect $48 \ge 31$.
+  All three splits are proved analytically and formalized in Lean~4:
+  \begin{itemize}
+    \item \emph{Split $0{+}4$ ($\lambda = (+1, +1, +1, +1)$):} Every opponent pair $(0, u), (1, u)$
+    with $|u|$ odd (resp.\ even) has $\{d_{0,u}, d_{1,u}\} = \{4, 5\}$ (resp.\ $\{0, 1\}$), so
+    $e_5(d_{0,u}) + e_5(d_{1,u}) = 3$ identically and $\sum_v e_5(d_v) = 16 \cdot 3 = 48 \ge 31$
+    (\texttt{case\_k1\_04\_vertex\_excess}).
+    \item \emph{Split $1{+}3$ ($\lambda = (+1, +1, +1, -1)$):} On the $24$ three-faces containing
+    player~$0$, the two-constant sharp charge of Lemma~\ref{lem:q3_charges}(4) satisfies
+    $2 s_{\min} \ge 3 c_{\mathrm{cut}}$ on the $12$ mixed $(+1, -1)$ squares and
+    $2 s_{\min} \ge c_{\mathrm{cut}}$ on the $12$ pure $(+1, +1)$ squares. Summing over all $24$
+    squares gives $2 W_{k=1, 1+3}(g_0) \ge 5 E_{\mathrm{cut}}(g_0) \ge 20$, so
+    $W_{k=1, 1+3}(g_0) \ge 10$. Meanwhile, the $4$ parallel $\{1, 2, 3\}$ faces are all Type-A
+    with all $6$ squares bordering a $\{a, b, 4\}$ Type-B face ($w(Q) = 2$), contributing
+    $4 \cdot 6 = 24$ by Lemma~\ref{lem:coupling}(3) on faces disjoint from player~$0$. Thus the
+    total defect is at least $24 + 10 = 34 \ge 31$ (\texttt{case\_k1\_13\_defect\_ge\_31}).
+    \item \emph{Split $2{+}2$ ($\lambda = (+1, +1, -1, -1)$):} On the $24$ three-faces containing
+    player~$0$, the two-constant sharp charge $W_{k=1, 2+2}(g_0)$ satisfies
+    $2 W_{k=1, 2+2}(g_0) \ge 7 E_{\mathrm{cut}}(g_0)$ everywhere. For mid-weight functions
+    ($3 \le \mathrm{wt}(g_0) \le 13$), $E_{\mathrm{cut}}(g_0) \ge 8$ and is even: if
+    $E_{\mathrm{cut}}(g_0) \ge 10$ then $W_{k=1, 2+2}(g_0) \ge 35$, while if
+    $E_{\mathrm{cut}}(g_0) = 8$ then no \texttt{diag2} square can occur (any \texttt{diag2} square
+    in a $Q_3$ half-cube forces $E_{\mathrm{cut}}(g_0) \ge 9$), upgrading the $16$ mixed squares
+    from $3 c_{\mathrm{cut}}$ to $4 c_{\mathrm{cut}}$ and yielding
+    $2 W_{k=1, 2+2}(g_0) \ge 9 \cdot 8 = 72$, i.e., $W_{k=1, 2+2}(g_0) \ge 36$. For the extreme
+    weights $\mathrm{wt}(g_0) \in \{1, 2, 14, 15\}$, kernel verification over the $16 + 120$ cases
+    shows that whenever $W_{k=1, 2+2}(g_0) < 32$, there exists a Type-A face on $\{0, 1, 2\}$ or
+    $\{0, 3, 4\}$ with all $6$ squares bordering two Type-B neighbors ($+12$ by
+    Lemma~\ref{lem:coupling}(3)), giving total defect $\ge 32 \ge 31$
+    (\texttt{case\_k1\_22\_defect\_ge\_31}).
+  \end{itemize}
+  (Both independent Python verifiers also confirm exact coupled minima $54$, $48$, and $48$
+  over all $65534$ nonconstant $g_0$.)
 
   \item \textbf{Case $k = 2$ (two nonconstant players $g_0, g_1$, splits $1{+}2$ and $0{+}3$).}
   On the $12$ three-faces containing both $0$ and $1$, we apply the unconditional universal
@@ -574,17 +646,19 @@ and $\mu_5 \le 271$.
   $|v| \equiv 0 \pmod{2}$ none of them do so $d_v = 2 - g_0(u_0) - g_1(u_1)$. Since
   $2\,e_5(3+a+b) \ge a+b$ and $e_5(2-a-b) = a+b$ for all $a, b \in \{0, 1\}$, summing over all
   $32$ vertices gives the exact lower bound
-  $2\sum_{v} e_5(d_v) \ge 3\,(\mathrm{wt}(g_0) + \mathrm{wt}(g_1))$.
+  $2\sum_{v} e_5(d_v) \ge 3\,(\mathrm{wt}(g_0) + \mathrm{wt}(g_1))$
+  (formalized as \texttt{case\_k2\_03\_vertex\_excess\_pair}).
   Exhaustive evaluation of all pairs $(g_0, g_1)$ whose combined charge is $\le 60$ leaves
-  $24$ ($1{+}2$) and $128$ ($0{+}3$) face-only hits $\le 30$, whose minimum Type-A coupled
-  lower bounds via Lemma~\ref{lem:coupling}(3) are $36$ and $42$, both $\ge 31$.
+  $20$ ($1{+}2$) and $64$ ($0{+}3$) face-only hits $\le 30$ (or $15$ and $40$ up to swapping
+  $g_0 \leftrightarrow g_1$), whose minimum Type-A coupled lower bounds via
+  Lemma~\ref{lem:coupling}(3) are $36$ and $42$, both $\ge 31$.
 
   \item \textbf{Case $k = 3$ (three nonconstant players $g_0, g_1, g_2$, splits $2{+}0$ and $1{+}1$).}
   We assign the unconditional universal charge $c_{\mathrm{univ},2}$ on all 3-faces containing
   fewer than $2$ globally constant players and the two-constant sharp charge on the 3-faces
   containing both globally constant players $\{3, 4\}$. Exhaustive search over all ordered
-  triples with doubled charge sum $\le 60$ gives minimum face-only defect $32$ ($2{+}0$) and
-  $31$ ($1{+}1$), with zero hits $\le 30$.
+  triples with doubled charge sum $\le 60$ gives minimum face-plus-vertex defect $32$ ($2{+}0$)
+  and $31$ ($1{+}1$), with zero hits $\le 30$.
 
   \item \textbf{Case $k = 4$ (four nonconstant players $g_0, g_1, g_2, g_3$, constant $g_4 \equiv +1$).}
   We use the unconditional universal charge $W_{2,\mathrm{univ}}(g_p)$ on every player, so
@@ -593,10 +667,10 @@ and $\mu_5 \le 271$.
   $W_{2,\mathrm{univ}}(g_p) \le 24$ ($1128$ functions). Relabeling any even-sized subset
   $E \subseteq \{0, 1, 2, 3, 4\}$ leaves $g_4 \equiv +1$ and every $W_{2,\mathrm{univ}}(g_p)$
   invariant while acting as the full bit-flip group $\Z_2^4$ on $g_0$, reducing the $104$
-  choices for $g_0$ to $10$ canonical representatives. Evaluating the $16$ three-faces not
-  containing player~$3$ first and pruning via the remaining universal charge on the $24$
-  three-faces containing player~$3$ yields minimum face-only defect $36 \ge 31$ with zero hits
-  $\le 30$.
+  choices for $g_0$ to $14$ canonical representatives ($10$ at $W_{2,\mathrm{univ}} = 12$ and $4$
+  at $W_{2,\mathrm{univ}} = 15$). Evaluating the $16$ three-faces not containing player~$3$ first
+  and pruning via the remaining universal charge on the $24$ three-faces containing player~$3$
+  yields minimum face-plus-vertex defect $36 \ge 31$ with zero hits $\le 30$.
 \end{itemize}
 
 Table~\ref{tab:cases_k} summarizes the exact verification results across all six cases.
@@ -604,27 +678,90 @@ Table~\ref{tab:cases_k} summarizes the exact verification results across all six
 \begin{table}[ht]
 \centering
 \caption{Summary of exact lower bounds on $\sum_F s_F + \sum_v e_5(d_v)$ across all $k \in \{0,\dots,5\}$
-nonconstant players (all $\ge 31$, hence $\ge 36$ by mod-$6$ divisibility, giving $L_5 \le 138$).}
+nonconstant players (all $\ge 31$, hence $\ge 36$ by mod-$6$ divisibility, giving $L_5 \le 138$).
+For $k = 1$, Lean~4 analytically proves $\ge 48, 34, 32$ while both Python verifiers confirm exact
+coupled minima $54, 48, 48$.}
 \label{tab:cases_k}
 \small
 \begin{tabular}{@{}clccc@{}}
 \toprule
 $k$ & Constant split & Face-only hits $\le 30$ & Min coupled defect & Verified by \\
 \midrule
-$0$ & $0{+}5,\; 1{+}4,\; 2{+}3$ & $0,\; 0,\; 1$ & $48,\; 48,\; 48$ & Lean~4 + Python \\
-$1$ & $0{+}4,\; 1{+}3,\; 2{+}2$ & $0,\; 0,\; 32$ & $54,\; 48,\; 48$ & Python (65534 each) \\
-$2$ & $1{+}2,\; 0{+}3$ & $24,\; 128$ & $36,\; 42$ & Python (exact charges) \\
-$3$ & $2{+}0,\; 1{+}1$ & $0,\; 0$ & $32,\; 31$ & Python (universal $c_{\mathrm{univ}}$) \\
-$4$ & $1{+}0$ & $0$ & $36$ & Python (universal $c_{\mathrm{univ}}$) \\
-$5$ & $0{+}0$ & $0$ & $\ge 31$ & Lean~4 (mod-$4$ law) \\
+$0$ & $0{+}5,\; 1{+}4,\; 2{+}3$ & $0,\; 0,\; 1$ & $48,\; 48,\; 48$ & Lean~4 + 2 Python \\
+$1$ & $0{+}4,\; 1{+}3,\; 2{+}2$ & $0,\; 24,\; 64$ & $54,\; 48,\; 48$ & Lean~4 + 2 Python \\
+$2$ & $1{+}2,\; 0{+}3$ & $20,\; 64$ & $36,\; 42$ & 2 Python verifiers \\
+$3$ & $2{+}0,\; 1{+}1$ & $0,\; 0$ & $32,\; 31$ & 2 Python verifiers \\
+$4$ & $1{+}0$ & $0$ & $36$ & 2 Python verifiers \\
+$5$ & $0{+}0$ & $0$ & $\ge 31$ & Lean~4 + 2 Python \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Vandermonde 5-Face Defect Lifting for All $m \ge 5$}\label{sec:lift}
 
-We now lift Theorem~\ref{thm:upper5} to every dimension $m \ge 5$, proving Theorem~\ref{thm:lift}.
-Every 5-face $H \in \mathcal{F}_5(Q_m)$ of an $m$-player binary game is itself a nondegenerate
+We now derive the global $m$-player 3-face bound $L_m \le U_m$ completely from scratch and then
+lift Theorem~\ref{thm:upper5} to every dimension $m \ge 5$, proving Theorem~\ref{thm:lift}.
+
+\begin{proposition}[Self-contained $Q_m$ 3-face defect identity and baseline $L_m \le U_m$]\label{prop:self_contained_Um}
+For every $m \ge 5$, set $k = \lfloor m/2 \rfloor$ and define the vertex indegree excess
+\[
+  e_m(d) \;=\; \binom{d}{3} - 2(m - 2)\,\ind_{d = m} - \Bigl(\binom{k}{3} + (d - k)\binom{k}{2}\Bigr)
+  \qquad (0 \le d \le m).
+\]
+Then:
+\begin{enumerate}
+  \item $e_m(d) \ge 0$ for all integers $0 \le d \le m$ (formalized as \texttt{em\_nonneg}).
+  \item Every nondegenerate $m$-player binary game satisfies
+  \begin{equation}\label{eq:global_Qm}
+    \sum_{F \in \mathcal{F}_3(Q_m)} s_F \;+\; \sum_{v \in Q_m} e_m(d_v)
+    \;\le\; \sum_{F \in \mathcal{F}_3(Q_m)} s_F^{(m)} \;+\; \sum_{v \in Q_m} e_m(d_v)
+    \;=\; 2(m - 2)\,(U_m - L_m),
+  \end{equation}
+  where $s_F^{(m)} := s_F + (2m - 10)(2 - n_{3,F}) \ge s_F \ge 0$ and
+  $2(m-2)\, U_m = 2(2m + 1)\, F_m - 2^m \bigl(\binom{k}{3} + (\frac{m}{2} - k)\binom{k}{2}\bigr)$
+  with $F_m = 2^{m-3}\binom{m}{3}$. In particular, $L_m \le U_m$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Using $6\binom{n}{3} = n(n-1)(n-2)$ and $2\binom{n}{2} = n(n-1)$ (valid for all $n \ge 0$),
+an exact polynomial identity gives
+\[
+  6\biggl(\binom{d}{3} - \binom{k}{3} - (d - k)\binom{k}{2}\biggr)
+  \;=\; (d - k)(d - k - 1)(d + 2k - 2).
+\]
+Since $k = \lfloor m/2 \rfloor \ge 2$, we have $d + 2k - 2 \ge 2 > 0$ and $(d-k)(d-k-1) \ge 0$
+for every integer $d$, proving $e_m(d) \ge 0$ for all $d < m$. At $d = m$, we subtract
+$12(m - 2)$:
+\begin{itemize}
+  \item if $m = 2k \ge 6$ ($k \ge 3$), then
+  $6 e_m(m) = k(k-1)(4k-2) - 12(2k-2) = 2(k-1)(2k^2 - k - 12) \ge 12 > 0$;
+  \item if $m = 2k+1 \ge 5$ ($k \ge 2$), setting $t = k - 2 \ge 0$ gives
+  $6 e_m(m) = (k+1)k(4k-1) - 12(2k-1) = 4t^3 + 27t^2 + 35t + 6 \ge 6 > 0$.
+\end{itemize}
+(2) Every vertex $v \in Q_m$ has best-response out-degree $d_v \in \{0,\dots,m\}$ with
+$\sum_{v \in Q_m} d_v = m\, 2^{m-1}$, and $v$ is a pure Nash equilibrium of the full game iff
+$d_v = m$, so
+\[
+  \sum_{F \in \mathcal{F}_3(Q_m)} h_F
+  \;=\; \sum_{v \in Q_m} \binom{d_v}{3}
+  \;=\; 2(m-2)\, n_0 \;+\; 2^m \Bigl(\binom{k}{3} + \Bigl(\frac{m}{2} - k\Bigr)\binom{k}{2}\Bigr)
+        \;+\; \sum_{v \in Q_m} e_m(d_v).
+\]
+On each 3-face $F \in \mathcal{F}_3(Q_m)$, $s_F \ge s_{\min}(F) \ge 0$ by
+Lemma~\ref{lem:q3_charges}(1) and $n_{3,F} \le d_3 = 2$ by~\cite{McKelveyMcLennan1997}, so
+$s_F^{(m)} = s_F + (2m - 10)(2 - n_{3,F}) \ge s_F \ge 0$ for all $m \ge 5$, and by~\eqref{eq:sF}
+we have $h_F + 2 n_{2,F} + 2(m - 2) n_{3,F} + s_F^{(m)} = 22 + 2(2m - 10) = 2(2m + 1)$.
+Because each full-game 2-mixer lies in $m - 2$ three-faces and each 3-mixer lies in $1$
+three-face, summing over all $F_m = 2^{m-3}\binom{m}{3}$ three-faces gives
+\begin{align*}
+  \sum_{F \in \mathcal{F}_3(Q_m)} s_F^{(m)} + \sum_{v \in Q_m} e_m(d_v)
+  &\;=\; 2(2m+1)F_m - 2^m a_m - 2(m-2)(n_0 + n_2 + n_3) \\
+  &\;=\; 2(m-2)(U_m - L_m). \qedhere
+\end{align*}
+\end{proof}
+
+Now every 5-face $H \in \mathcal{F}_5(Q_m)$ of an $m$-player binary game is itself a nondegenerate
 5-player binary game, and every 3-face $F \in \mathcal{F}_3(Q_m)$ lies in $\binom{m-3}{2}$ five-faces.
 For a fixed vertex $v \in Q_m$ of best-response out-degree $d \in \{0, \dots, m\}$, let
 \[
@@ -637,21 +774,6 @@ to each of the $2^{m-5}\binom{m}{5}$ five-faces $H \in \mathcal{F}_5(Q_m)$ and s
   \binom{m-3}{2} \sum_{F \in \mathcal{F}_3(Q_m)} s_F \;+\; \sum_{v \in Q_m} E_5(m, d_v)
   \;\ge\; 36 \cdot 2^{m-5}\binom{m}{5}.
 \end{equation}
-On the other hand, as in~\cite{Twinheterodox2026}, for general $m \ge 5$ let $k = \lfloor m/2 \rfloor$
-and define the $m$-dimensional vertex excess
-\[
-  e_m(d) \;=\; \binom{d}{3} - 2(m - 2)\,\ind_{d = m} - \Bigl(\binom{k}{3} + (d - k)\binom{k}{2}\Bigr),
-\]
-so that $e_m(d) \ge 0$ for all $d \in \{0, \dots, m\}$. On each 3-face $F \in \mathcal{F}_3(Q_m)$,
-since $n_{3,F} \le D_3 = 2$, the augmented slack $s_F^{(m)} := s_F + (2m - 10)(2 - n_{3,F}) \ge s_F$
-satisfies $h_F + 2 n_{2,F} + 2(m - 2) n_{3,F} + s_F^{(m)} = 2(2m + 1)$. Summing over all
-$F_m = 2^{m-3}\binom{m}{3}$ three-faces of $Q_m$ yields the global $Q_m$ defect bound
-\begin{equation}\label{eq:global_Qm}
-  \sum_{F \in \mathcal{F}_3(Q_m)} s_F \;+\; \sum_{v \in Q_m} e_m(d_v)
-  \;\le\; \sum_{F \in \mathcal{F}_3(Q_m)} s_F^{(m)} \;+\; \sum_{v \in Q_m} e_m(d_v)
-  \;=\; 2(m - 2)\,(U_m - L_m),
-\end{equation}
-where $2(m-2)\, U_m = 2(2m + 1)\, F_m - 2^m \bigl(\binom{k}{3} + (\frac{m}{2} - k)\binom{k}{2}\bigr)$.
 
 \begin{lemma}[Exact Vandermonde closed form for $E_5(m, d)$]\label{lem:E5_closed}
 For all integers $0 \le d \le m$,
@@ -753,26 +875,30 @@ $10$ & $39680$ & $608$ & $39072$ & $9860517$ & $\mathbf{9859909}$ & $-608$ \\
 
 \section{Formal Verification and Reproducibility}\label{sec:repro}
 
-The accompanying repository provides two independent verification suites:
+The accompanying repository provides independent formal and exact computational verification suites:
 \begin{enumerate}
-  \item \textbf{Lean~4.36.0 formalization} (\texttt{lean/NashM5/}):
+  \item \textbf{Lean~4.36.0 formalization} (\texttt{lean/NashM5/}, $26$ audited theorems):
   \texttt{Basic.lean} (definitions of multilinear payoff differences, derivatives, regular Nash
   equilibria, and $T_{193}$), \texttt{Krawczyk.lean} ($k$-dimensional $\ell_\infty$-Krawczyk
   Banach contraction theorem and sound integer checker), \texttt{Cert193.lean} (kernel
   verification of all $193$ dyadic boxes and $O(N)$ linear-projection distinctness proving
   \texttt{lower\_bound\_193}), \texttt{UpperBound271.lean} ($4096$-pattern $Q_3$ audit,
-  Type-A/Type-B coupling, $Q_5$ defect identity, $Q_4$ universal-charge dichotomy, and Cases
-  $k=0, 5$), and \texttt{VandermondeLift.lean} (complete all-$m$ lifting theorem and concrete
-  bounds for $m = 5, \dots, 10$). All theorems depend exclusively on the standard axioms
-  \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry},
-  \texttt{admit}, or \texttt{native\_decide}.
+  self-contained $\mu_3 \le 9$, subgame-vs-full-game Type-A/Type-B coupling, $Q_5$ defect
+  identity, $Q_4$ universal-charge dichotomy, and complete analytic proofs of Cases
+  $k = 0, 1, 5$), and \texttt{VandermondeLift.lean} (\texttt{em\_nonneg}, complete all-$m$
+  lifting theorem, and concrete bounds for $m = 5, \dots, 10$). All $26$ audited theorems depend
+  exclusively on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and
+  \texttt{Quot.sound}, with zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}.
   \item \textbf{Standalone exact Python verifiers}:
   \texttt{verify\_193\_exact.py} checks all $193$ equilibria of $T_{193}$ in exact rational
   arithmetic (using \texttt{fractions.Fraction}, radius $2^{-48}$, contraction
   $q \le 8.24 \times 10^{-9}$, Harsanyi index sum $+1$) in under $0.5$\,s;
-  \texttt{verify\_upper\_bound\_271.py} verifies all six cases $k \in \{0, \dots, 5\}$ of
-  Theorem~\ref{thm:upper5} and the concrete values of Theorem~\ref{thm:lift} using pure
-  integer arithmetic in $\approx 9$\,s.
+  \texttt{verify\_upper\_bound\_271.py} (NumPy, $\approx 10$\,s) and the independent
+  zero-dependency pure-stdlib script
+  \texttt{verify\_\allowbreak upper\_\allowbreak bound\_\allowbreak 271\_\allowbreak independent.py}
+  ($\approx 4$\,s)
+  both verify $\mu_3 \le 9$, all six cases $k \in \{0, \dots, 5\}$ of Theorem~\ref{thm:upper5},
+  and the self-contained concrete values of Theorem~\ref{thm:lift} in exact integer arithmetic.
 \end{enumerate}
 
 \begin{thebibliography}{9}
@@ -787,10 +913,11 @@ J.~C.~Harsanyi,
 \emph{Oddness of the number of equilibrium points: a new proof},
 International Journal of Game Theory \textbf{2} (1973), 235--250.
 
-\bibitem{HertlingVujic2026}
+\bibitem{HertlingVujic2024}
 P.~Hertling and M.~Vuji\'c,
-\emph{Nash equilibria in four-player binary-action games},
-preprint, 2026.
+\emph{Maximal number of mixed Nash equilibria in generic games where each player has two pure
+strategies},
+\texttt{arXiv:2412.17890}, December~2024.
 
 \bibitem{McKelveyMcLennan1997}
 R.~D.~McKelvey and A.~McLennan,
@@ -800,12 +927,8 @@ Journal of Economic Theory \textbf{72} (1997), no.~2, 411--425.
 \bibitem{Twinheterodox2026}
 \texttt{twinheterodox},
 \emph{Bounds on Nash equilibria in five-player binary games},
-preprint, December~2026, \texttt{hexagon:2612.00235v1}.
-
-\bibitem{vonStengel1999}
-B.~von~Stengel,
-\emph{New maximal numbers of equilibria in bimatrix games},
-Discrete \& Computational Geometry \textbf{21} (1999), 557--568.
+preprint, December~2026, \texttt{hexagon:2612.00235v1},
+\url{https://hexagonmath.org/pdf/2612.00235v1}.
 
 \end{thebibliography}
 

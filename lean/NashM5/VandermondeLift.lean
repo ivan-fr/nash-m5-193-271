@@ -131,6 +131,118 @@ def em (m d : ℕ) : ℤ :=
   (Nat.choose d 3 : ℤ) - (if d = m then 2 * ((m : ℤ) - 2) else 0) -
     ((Nat.choose k 3 : ℤ) + ((d : ℤ) - (k : ℤ)) * (Nat.choose k 2 : ℤ))
 
+private lemma six_mul_choose_three (n : ℕ) :
+    6 * (Nat.choose n 3 : ℤ) = (n : ℤ) * ((n : ℤ) - 1) * ((n : ℤ) - 2) := by
+  cases n with
+  | zero => decide
+  | succ n =>
+    cases n with
+    | zero => decide
+    | succ n =>
+      cases n with
+      | zero => decide
+      | succ n =>
+        have h := Nat.descFactorial_eq_factorial_mul_choose (n + 3) 3
+        have hdesc : Nat.descFactorial (n + 3) 3 = (n + 3) * (n + 2) * (n + 1) := by
+          simp [Nat.descFactorial_succ, Nat.descFactorial_zero]; ring
+        have hf : Nat.factorial 3 = 6 := by decide
+        rw [hdesc, hf] at h
+        have hZ : (6 : ℤ) * (Nat.choose (n + 3) 3 : ℤ) =
+            ((n + 3 : ℕ) : ℤ) * ((n + 2 : ℕ) : ℤ) * ((n + 1 : ℕ) : ℤ) := by
+          exact_mod_cast h.symm
+        push_cast at hZ ⊢
+        linarith
+
+private lemma two_mul_choose_two (n : ℕ) :
+    2 * (Nat.choose n 2 : ℤ) = (n : ℤ) * ((n : ℤ) - 1) := by
+  cases n with
+  | zero => decide
+  | succ n =>
+    cases n with
+    | zero => decide
+    | succ n =>
+      have h := Nat.descFactorial_eq_factorial_mul_choose (n + 2) 2
+      have hdesc : Nat.descFactorial (n + 2) 2 = (n + 2) * (n + 1) := by
+        simp [Nat.descFactorial_succ, Nat.descFactorial_zero]; ring
+      have hf : Nat.factorial 2 = 2 := by decide
+      rw [hdesc, hf] at h
+      have hZ : (2 : ℤ) * (Nat.choose (n + 2) 2 : ℤ) =
+          ((n + 2 : ℕ) : ℤ) * ((n + 1 : ℕ) : ℤ) := by
+        exact_mod_cast h.symm
+      push_cast at hZ ⊢
+      linarith
+
+/-- Self-contained proof that the vertex indegree excess `e_m(d) ≥ 0` for all `m ≥ 5` and `d ≤ m`. -/
+theorem em_nonneg (m d : ℕ) (hm : 5 ≤ m) (hd : d ≤ m) : 0 ≤ em m d := by
+  unfold em
+  set k : ℕ := m / 2
+  have hk2 : 2 ≤ k := by omega
+  have h6d := six_mul_choose_three d
+  have h6k := six_mul_choose_three k
+  have h2k := two_mul_choose_two k
+  suffices h6 : (0 : ℤ) ≤ 6 * ((Nat.choose d 3 : ℤ) - (if d = m then 2 * ((m : ℤ) - 2) else 0) -
+      ((Nat.choose k 3 : ℤ) + ((d : ℤ) - (k : ℤ)) * (Nat.choose k 2 : ℤ))) by linarith
+  by_cases hdm : d = m
+  · subst hdm
+    simp only [↓reduceIte]
+    have hpoly : 6 * ((Nat.choose d 3 : ℤ) - 2 * ((d : ℤ) - 2) -
+        ((Nat.choose k 3 : ℤ) + ((d : ℤ) - (k : ℤ)) * (Nat.choose k 2 : ℤ))) =
+        ((d : ℤ) - (k : ℤ)) * ((d : ℤ) - (k : ℤ) - 1) * ((d : ℤ) + 2 * (k : ℤ) - 2) -
+          12 * ((d : ℤ) - 2) := by
+      have h1 : 6 * (Nat.choose d 3 : ℤ) = (d : ℤ) * ((d : ℤ) - 1) * ((d : ℤ) - 2) := h6d
+      have h2 : 6 * (Nat.choose k 3 : ℤ) = (k : ℤ) * ((k : ℤ) - 1) * ((k : ℤ) - 2) := h6k
+      have h3 : 6 * ((d : ℤ) - (k : ℤ)) * (Nat.choose k 2 : ℤ) =
+          3 * ((d : ℤ) - (k : ℤ)) * ((k : ℤ) * ((k : ℤ) - 1)) := by
+        calc 6 * ((d : ℤ) - (k : ℤ)) * (Nat.choose k 2 : ℤ)
+            = 3 * ((d : ℤ) - (k : ℤ)) * (2 * (Nat.choose k 2 : ℤ)) := by ring
+          _ = 3 * ((d : ℤ) - (k : ℤ)) * ((k : ℤ) * ((k : ℤ) - 1)) := by rw [h2k]
+      linarith [show (d : ℤ) * ((d : ℤ) - 1) * ((d : ℤ) - 2) -
+          (k : ℤ) * ((k : ℤ) - 1) * ((k : ℤ) - 2) -
+          3 * ((d : ℤ) - (k : ℤ)) * ((k : ℤ) * ((k : ℤ) - 1)) =
+          ((d : ℤ) - (k : ℤ)) * ((d : ℤ) - (k : ℤ) - 1) * ((d : ℤ) + 2 * (k : ℤ) - 2) by ring]
+    rw [hpoly]
+    rcases Nat.even_or_odd d with ⟨r, hr⟩ | ⟨r, hr⟩
+    · have hk_eq : (k : ℤ) = (r : ℤ) := by omega
+      have hd_eq : (d : ℤ) = 2 * (r : ℤ) := by omega
+      have hr3 : (3 : ℤ) ≤ (r : ℤ) := by omega
+      rw [hk_eq, hd_eq]
+      nlinarith [sq_nonneg ((r : ℤ) - 3)]
+    · have hk_eq : (k : ℤ) = (r : ℤ) := by omega
+      have hd_eq : (d : ℤ) = 2 * (r : ℤ) + 1 := by omega
+      have hr2 : (2 : ℤ) ≤ (r : ℤ) := by omega
+      rw [hk_eq, hd_eq]
+      set t : ℤ := (r : ℤ) - 2
+      have ht : 0 ≤ t := by omega
+      have hrew : (2 * (r : ℤ) + 1 - (r : ℤ)) * (2 * (r : ℤ) + 1 - (r : ℤ) - 1) *
+          (2 * (r : ℤ) + 1 + 2 * (r : ℤ) - 2) - 12 * (2 * (r : ℤ) + 1 - 2) =
+          4 * (t * t * t) + 27 * (t * t) + 35 * t + 6 := by
+        dsimp [t]; ring
+      rw [hrew]
+      have ht2 : 0 ≤ t * t := mul_nonneg ht ht
+      have ht3 : 0 ≤ t * t * t := mul_nonneg ht2 ht
+      linarith
+  · simp only [hdm, ↓reduceIte, sub_zero]
+    have hpoly : 6 * ((Nat.choose d 3 : ℤ) -
+        ((Nat.choose k 3 : ℤ) + ((d : ℤ) - (k : ℤ)) * (Nat.choose k 2 : ℤ))) =
+        ((d : ℤ) - (k : ℤ)) * ((d : ℤ) - (k : ℤ) - 1) * ((d : ℤ) + 2 * (k : ℤ) - 2) := by
+      have h3 : 6 * ((d : ℤ) - (k : ℤ)) * (Nat.choose k 2 : ℤ) =
+          3 * ((d : ℤ) - (k : ℤ)) * ((k : ℤ) * ((k : ℤ) - 1)) := by
+        calc 6 * ((d : ℤ) - (k : ℤ)) * (Nat.choose k 2 : ℤ)
+            = 3 * ((d : ℤ) - (k : ℤ)) * (2 * (Nat.choose k 2 : ℤ)) := by ring
+          _ = 3 * ((d : ℤ) - (k : ℤ)) * ((k : ℤ) * ((k : ℤ) - 1)) := by rw [h2k]
+      linarith [show (d : ℤ) * ((d : ℤ) - 1) * ((d : ℤ) - 2) -
+          (k : ℤ) * ((k : ℤ) - 1) * ((k : ℤ) - 2) -
+          3 * ((d : ℤ) - (k : ℤ)) * ((k : ℤ) * ((k : ℤ) - 1)) =
+          ((d : ℤ) - (k : ℤ)) * ((d : ℤ) - (k : ℤ) - 1) * ((d : ℤ) + 2 * (k : ℤ) - 2) by ring]
+    rw [hpoly]
+    have hprod : (0 : ℤ) ≤ ((d : ℤ) - (k : ℤ)) * ((d : ℤ) - (k : ℤ) - 1) := by
+      by_cases h : (d : ℤ) ≤ (k : ℤ)
+      · nlinarith
+      · have h1 : (k : ℤ) + 1 ≤ (d : ℤ) := by omega
+        nlinarith
+    have hpos : (0 : ℤ) ≤ (d : ℤ) + 2 * (k : ℤ) - 2 := by omega
+    exact mul_nonneg hprod hpos
+
 /-- Linear upper bound on `E_5(m, d) - C(m-3, 2) * e_m(d)`! -/
 def linBound (m d : ℕ) : ℤ :=
   let k := m / 2

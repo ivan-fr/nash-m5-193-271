@@ -135,6 +135,36 @@ def sMinQ3 (pat : ℕ) : ℕ :=
            (nbit pat 4) (nbit pat 5) (nbit pat 6) (nbit pat 7)
            (nbit pat 8) (nbit pat 9) (nbit pat 10) (nbit pat 11)
 
+/-- Pure-`Nat` O(1) closed form for
+    `max { hF + p + n + c3 | 0 ≤ p ≤ np, 0 ≤ n ≤ nm, hF + p = n + shift }`,
+    used to certify `μ_3 ≤ 9` directly from the 4096 `Q_3` patterns. -/
+def maxEqBranchNat (hF np nm c3 shift : ℕ) : ℕ :=
+  if Nat.ble shift hF then
+    let d := hF - shift
+    if Nat.ble d nm then hF + 2 * nmin np (nm - d) + d + c3 else 0
+  else
+    let d := shift - hF
+    if Nat.ble d np then hF + 2 * nmin nm (np - d) + d + c3 else 0
+
+def maxEqBits (b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 : Bool) : ℕ :=
+  forceNat (hFQ3Bits b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11) fun hF =>
+  forceNat (sqCodeBits b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11) fun code =>
+  forceNat (code % 16) fun np =>
+  forceNat (code / 16) fun nm =>
+  let e0 := maxEqBranchNat hF np nm 0 1
+  let e1 := maxEqBranchNat hF np nm 1 0
+  let e2 := maxEqBranchNat hF np nm 1 2
+  let e3 := maxEqBranchNat hF np nm 2 1
+  nmax (nmax e0 e1) (nmax e2 e3)
+
+lemma le_maxEqBranchNat (hF np nm c3 shift p n : ℕ)
+    (hp : p ≤ np) (hn : n ≤ nm) (hidx : hF + p = n + shift) :
+    hF + p + n + c3 ≤ maxEqBranchNat hF np nm c3 shift := by
+  unfold maxEqBranchNat nmin
+  dsimp only
+  simp only [Nat.ble_eq]
+  split_ifs <;> omega
+
 lemma le_bestBranchNat (hF np nm c3 shift p n : ℕ)
     (hp : p ≤ np) (hn : n ≤ nm) (hidx : hF + p = n + shift) :
     hF + 2 * (p + n) + 6 * c3 ≤ bestBranchNat hF np nm c3 shift := by
@@ -239,7 +269,9 @@ def cTwoConstReq (c0 c1 : Bool) : SqType → ℕ
   | SqType.edge2 => if c0 != c1 then 4 else 2
   | SqType.diag2 => 6
 
-/-- Per-pattern audit directly on 12 Boolean bits (ZERO `nbit` divisions in kernel `decide`!). -/
+/-- Per-pattern audit directly on 12 Boolean bits (ZERO `nbit` divisions in kernel `decide`!):
+    verifies zero-slack classification, universal charge, tight mod-4 law, two-const charge,
+    and `μ_3 ≤ 9` (`maxEqBits ≤ 9`) across all 4096 patterns. -/
 def checkPatBits (b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 : Bool) : Bool :=
   forceNat (sMinBits b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11) fun s =>
   forceNat (hFQ3Bits b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11) fun h =>
@@ -256,7 +288,8 @@ def checkPatBits (b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 : Bool) : Bool :=
     | SqType.const c0, nc, SqType.const c1 => if nc.isConst then true else Nat.ble (cTwoConstReq c0 c1 nc) s
     | nc, SqType.const c0, SqType.const c1 => if nc.isConst then true else Nat.ble (cTwoConstReq c0 c1 nc) s
     | _, _, _ => true
-  ok0 && okU && okMod4 && ok2
+  let okMu3 := Nat.ble (maxEqBits b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11) 9
+  ok0 && okU && okMod4 && ok2 && okMu3
 
 def checkPatQ3 (pat : ℕ) : Bool :=
   checkPatBits (nbit pat 0) (nbit pat 1) (nbit pat 2) (nbit pat 3)
@@ -326,12 +359,48 @@ theorem q3_universal_charge_and_mod4 (pat : Fin 4096) :
     (2 * sMinQ3 pat.val = cUniv2Pat pat.val → hFQ3 pat.val % 4 = sMinQ3 pat.val % 4) := by
   have h := q3_all_4096_verified pat
   unfold checkPatQ3 checkPatBits at h
-  simp only [forceNat_eq, Nat.ble_eq, Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, beq_iff_eq, decide_eq_true_eq] at h
-  rcases h with ⟨⟨⟨_, hU⟩, hMod4⟩, _⟩
+  simp only [forceNat_eq, Nat.ble_eq, Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, beq_iff_eq] at h
+  rcases h with ⟨⟨⟨⟨_, hU⟩, hMod4⟩, _⟩, _⟩
   refine ⟨hU, fun heq => ?_⟩
   rcases hMod4 with hne | hmod
   · exact absurd heq hne
   · exact hmod
+
+/-- **Self-contained proof of `μ_3 ≤ 9`:** Every Harsanyi-valid 3-player binary game pattern
+    has at most `9` regular Nash equilibria (`hF + p + n + c3 ≤ 9`). -/
+theorem mu3_le_nine (pat : Fin 4096) (p n c3 : ℕ) (iota3 : ℤ)
+    (hp : p ≤ (sqCountsQ3 pat.val).1) (hn : n ≤ (sqCountsQ3 pat.val).2)
+    (hc3 : (c3 = 0 ∧ iota3 = 0) ∨ (c3 = 1 ∧ (iota3 = 1 ∨ iota3 = -1)) ∨ (c3 = 2 ∧ iota3 = 0))
+    (hidx : (hFQ3 pat.val : ℤ) + (p : ℤ) - (n : ℤ) + iota3 = 1) :
+    hFQ3 pat.val + p + n + c3 ≤ 9 := by
+  have hall := q3_all_4096_verified pat
+  unfold checkPatQ3 checkPatBits at hall
+  simp only [forceNat_eq, Nat.ble_eq, Bool.and_eq_true] at hall
+  have hle9 : maxEqBits (nbit pat.val 0) (nbit pat.val 1) (nbit pat.val 2) (nbit pat.val 3)
+      (nbit pat.val 4) (nbit pat.val 5) (nbit pat.val 6) (nbit pat.val 7)
+      (nbit pat.val 8) (nbit pat.val 9) (nbit pat.val 10) (nbit pat.val 11) ≤ 9 := hall.2
+  unfold maxEqBits nmax at hle9
+  simp only [forceNat_eq, Nat.ble_eq] at hle9
+  unfold sqCountsQ3 sqCodeQ3 at hp hn
+  dsimp only at hp hn
+  unfold hFQ3 at hidx ⊢
+  set hF := hFQ3Bits (nbit pat.val 0) (nbit pat.val 1) (nbit pat.val 2) (nbit pat.val 3)
+                     (nbit pat.val 4) (nbit pat.val 5) (nbit pat.val 6) (nbit pat.val 7)
+                     (nbit pat.val 8) (nbit pat.val 9) (nbit pat.val 10) (nbit pat.val 11)
+  set code := sqCodeBits (nbit pat.val 0) (nbit pat.val 1) (nbit pat.val 2) (nbit pat.val 3)
+                         (nbit pat.val 4) (nbit pat.val 5) (nbit pat.val 6) (nbit pat.val 7)
+                         (nbit pat.val 8) (nbit pat.val 9) (nbit pat.val 10) (nbit pat.val 11)
+  set np := code % 16
+  set nm := code / 16
+  rcases hc3 with ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩
+  · have hb := le_maxEqBranchNat hF np nm 0 1 p n hp hn (by omega)
+    split_ifs at hle9 <;> omega
+  · have hb := le_maxEqBranchNat hF np nm 1 0 p n hp hn (by omega)
+    split_ifs at hle9 <;> omega
+  · have hb := le_maxEqBranchNat hF np nm 1 2 p n hp hn (by omega)
+    split_ifs at hle9 <;> omega
+  · have hb := le_maxEqBranchNat hF np nm 2 1 p n hp hn (by omega)
+    split_ifs at hle9 <;> omega
 
 private def cntB1 (f : Bool → ℕ) : ℕ := f false + f true
 private def cntB2 (f : Bool → Bool → ℕ) : ℕ := cntB1 (f false) + cntB1 (f true)
@@ -353,29 +422,47 @@ theorem q3_typeA_typeB_counts :
     countBits12 isTypeABits = 2 ∧ countBits12 isTypeBBits = 6 := by
   decide
 
-/-! ### 2. Type-A and Type-B Square-Coupling Bounds -/
+/-! ### 2. Type-A and Type-B Square-Coupling Bounds (Explicit Subgame vs Full-Game Counts) -/
 
-theorem typeB_missing_negative_squares (m p n c3 : ℕ) (iota3 : ℤ)
-    (hm : m ≤ 2) (hp : p ≤ 4) (hn : n ≤ 2 - m)
-    (hc3 : (c3 = 0 ∧ iota3 = 0) ∨ (c3 = 1 ∧ (iota3 = 1 ∨ iota3 = -1)) ∨ (c3 = 2 ∧ iota3 = 0))
-    (hidx : (p : ℤ) - (n : ℤ) + iota3 = 1) :
+/-- On a Type-B 3-face (`h_G = 0`, `n_+ = 4`, `n_- = 2`), Harsanyi's index identity applies to the
+    3-player **subgame** counts `(p_sub, n_sub, c3_sub, iota3_sub)`. Every full-game equilibrium on
+    `G` is a subgame equilibrium (`p ≤ p_sub`, `n ≤ n_sub`, `c3 ≤ c3_sub`). If `m ≤ 2` negative
+    squares fail to host a full-game 2-mixer (`n ≤ 2 - m`), then `s_G ≥ 2 * m`. -/
+theorem typeB_missing_negative_squares (m p n c3 p_sub n_sub c3_sub : ℕ) (iota3_sub : ℤ)
+    (hm : m ≤ 2) (_hp_sub : p_sub ≤ 4) (hn_sub : n_sub ≤ 2)
+    (hp : p ≤ p_sub) (hn : n ≤ n_sub) (hc3_le : c3 ≤ c3_sub) (hmiss : n ≤ 2 - m)
+    (hc3 : (c3_sub = 0 ∧ iota3_sub = 0) ∨ (c3_sub = 1 ∧ (iota3_sub = 1 ∨ iota3_sub = -1)) ∨ (c3_sub = 2 ∧ iota3_sub = 0))
+    (hidx : (p_sub : ℤ) - (n_sub : ℤ) + iota3_sub = 1) :
     2 * m ≤ 22 - (2 * (p + n) + 6 * c3) := by
   rcases hc3 with ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩ <;> omega
 
-theorem typeA_valid_slack (n c3 : ℕ) (iota3 : ℤ) (hn : n ≤ 6)
-    (hc3 : (c3 = 0 ∧ iota3 = 0) ∨ (c3 = 1 ∧ (iota3 = 1 ∨ iota3 = -1)) ∨ (c3 = 2 ∧ iota3 = 0))
-    (hidx : (4 : ℤ) - (n : ℤ) + iota3 = 1) :
-    (c3 = 2 ∧ n = 3 ∧ 22 - (4 + 2 * n + 6 * c3) = 0) ∨
+/-- On a Type-A 3-face (`h_F = 4`, `n_+ = 0`, `n_- = 6`), Harsanyi's index identity applies to the
+    3-player **subgame** counts `(n_sub, c3_sub, iota3_sub)`, while full-game counts `(n, c3)`
+    satisfy `n ≤ n_sub` and `c3 ≤ c3_sub`. -/
+theorem typeA_valid_slack (n c3 n_sub c3_sub : ℕ) (iota3_sub : ℤ)
+    (_hn_sub : n_sub ≤ 6) (hn : n ≤ n_sub) (hc3_le : c3 ≤ c3_sub)
+    (hc3 : (c3_sub = 0 ∧ iota3_sub = 0) ∨ (c3_sub = 1 ∧ (iota3_sub = 1 ∨ iota3_sub = -1)) ∨ (c3_sub = 2 ∧ iota3_sub = 0))
+    (hidx : (4 : ℤ) - (n_sub : ℤ) + iota3_sub = 1) :
+    (c3 = 2 ∧ n ≤ 3 ∧ 22 - (4 + 2 * n + 6 * c3) = 6 - 2 * n) ∨
     (c3 = 1 ∧ n ≤ 4 ∧ 22 - (4 + 2 * n + 6 * c3) = 12 - 2 * n) ∨
-    (c3 = 0 ∧ n = 3 ∧ 22 - (4 + 2 * n + 6 * c3) = 12) := by
+    (c3 = 0 ∧ n ≤ 4 ∧ 22 - (4 + 2 * n + 6 * c3) = 18 - 2 * n) := by
   rcases hc3 with ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩ <;> omega
 
-theorem typeA_all_six_double_typeB_ge_12 (n c3 : ℕ) (iota3 : ℤ) (hn : n ≤ 6)
-    (hc3 : (c3 = 0 ∧ iota3 = 0) ∨ (c3 = 1 ∧ (iota3 = 1 ∨ iota3 = -1)) ∨ (c3 = 2 ∧ iota3 = 0))
-    (hidx : (4 : ℤ) - (n : ℤ) + iota3 = 1) :
+theorem typeA_all_six_double_typeB_ge_12 (n c3 n_sub c3_sub : ℕ) (iota3_sub : ℤ)
+    (hn_sub : n_sub ≤ 6) (hn : n ≤ n_sub) (hc3_le : c3 ≤ c3_sub)
+    (hc3 : (c3_sub = 0 ∧ iota3_sub = 0) ∨ (c3_sub = 1 ∧ (iota3_sub = 1 ∨ iota3_sub = -1)) ∨ (c3_sub = 2 ∧ iota3_sub = 0))
+    (hidx : (4 : ℤ) - (n_sub : ℤ) + iota3_sub = 1) :
     12 ≤ (22 - (4 + 2 * n + 6 * c3)) + 4 * (6 - n) := by
-  have h := typeA_valid_slack n c3 iota3 hn hc3 hidx
-  rcases h with ⟨rfl, rfl, _⟩ | ⟨rfl, hn4, _⟩ | ⟨rfl, rfl, _⟩ <;> omega
+  have h := typeA_valid_slack n c3 n_sub c3_sub iota3_sub hn_sub hn hc3_le hc3 hidx
+  rcases h with ⟨rfl, hn3, _⟩ | ⟨rfl, hn4, _⟩ | ⟨rfl, hn4, _⟩ <;> omega
+
+theorem typeA_all_six_single_typeB_ge_6 (n c3 n_sub c3_sub : ℕ) (iota3_sub : ℤ)
+    (hn_sub : n_sub ≤ 6) (hn : n ≤ n_sub) (hc3_le : c3 ≤ c3_sub)
+    (hc3 : (c3_sub = 0 ∧ iota3_sub = 0) ∨ (c3_sub = 1 ∧ (iota3_sub = 1 ∨ iota3_sub = -1)) ∨ (c3_sub = 2 ∧ iota3_sub = 0))
+    (hidx : (4 : ℤ) - (n_sub : ℤ) + iota3_sub = 1) :
+    6 ≤ (22 - (4 + 2 * n + 6 * c3)) + 2 * (6 - n) := by
+  have h := typeA_valid_slack n c3 n_sub c3_sub iota3_sub hn_sub hn hc3_le hc3 hidx
+  rcases h with ⟨rfl, hn3, _⟩ | ⟨rfl, hn4, _⟩ | ⟨rfl, hn4, _⟩ <;> omega
 
 /-! ### 3. Exact `Q_5` Defect Identity and Mod-6 Amplification -/
 
@@ -1147,5 +1234,637 @@ theorem case_k0_vertex_excess_05_14 :
     constVertexExcess (fun _ => true) = 48 ∧
     constVertexExcess (fun p => decide (p.val < 4)) = 48 := by
   decide
+
+/-! ### 6. Complete Analytic Elimination of Case `k = 1` (`0+4`, `1+3`, `2+2`) -/
+
+/-- **Case `k = 1 (0+4)`:** For EVERY `g0 : Fin 16 → Bool`, every pair of opposite vertices
+    `(0, m)` and `(1, m)` contributes exact vertex excess `3`, so `∑_{v ∈ Q_5} e_5(d_v) = 48 ≥ 31`! -/
+theorem case_k1_04_vertex_excess (g0 : Fin 16 → Bool) :
+    (∑ m : Fin 16,
+      (e5 (if (g0 m != par4 m.val) == false then 1 else 0) +
+       e5 (4 + if (g0 m != par4 m.val) == true then 1 else 0))) = 48 := by
+  have hpt : ∀ m : Fin 16,
+      e5 (if (g0 m != par4 m.val) == false then 1 else 0) +
+      e5 (4 + if (g0 m != par4 m.val) == true then 1 else 0) = 3 := by
+    intro m; cases g0 m <;> cases par4 m.val <;> decide
+  rw [Finset.sum_congr rfl (fun m _ => hpt m)]
+  simp
+
+/-- Two-constant sharp charge on a square with equal constant signs `(v, v)`. -/
+def sqTwoConstSame (v a b c d : Bool) : ℕ :=
+  let cnt := (if a then 1 else 0) + (if b then 1 else 0) + (if c then 1 else 0) + (if d then 1 else 0)
+  if cnt == 0 || cnt == 4 then 0
+  else if cnt == 1 then (if !v then 3 else 1)
+  else if cnt == 3 then (if v then 3 else 1)
+  else if a == d then 6
+  else 2
+
+/-- Two-constant sharp charge on a square with opposite constant signs `(true, false)`. -/
+def sqTwoConstDiff (a b c d : Bool) : ℕ :=
+  let cnt := (if a then 1 else 0) + (if b then 1 else 0) + (if c then 1 else 0) + (if d then 1 else 0)
+  if cnt == 0 || cnt == 4 then 0
+  else if cnt == 1 || cnt == 3 then 4
+  else if a == d then 6
+  else 4
+
+lemma sqTwoConstSame_ge_cut (v a b c d : Bool) : sqCut a b c d ≤ 2 * sqTwoConstSame v a b c d := by
+  cases v <;> cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+lemma sqTwoConstDiff_ge_three_cut (a b c d : Bool) : 3 * sqCut a b c d ≤ 2 * sqTwoConstDiff a b c d := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+lemma sqTwoConstDiff_eq_four_cut_sub_diag (a b c d : Bool) :
+    2 * sqTwoConstDiff a b c d + 4 * sqDiag2 a b c d = 4 * sqCut a b c d := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+/-- Exact parity of `cutQ4 g`: every vertex lies in 4 edges, so `cutQ4 g` is ALWAYS even. -/
+lemma cutQ4_even (g : Fin 16 → Bool) : cutQ4 g % 2 = 0 := by
+  have he : ∀ a b : Bool,
+      (if a != b then 1 else 0) + 2 * (if a && b then 1 else 0) =
+      (if a then 1 else 0) + (if b then 1 else 0) := by
+    intro a b; cases a <;> cases b <;> decide
+  let both : ℕ :=
+    (if g 0 && g 1 then 1 else 0) + (if g 2 && g 3 then 1 else 0) +
+    (if g 4 && g 5 then 1 else 0) + (if g 6 && g 7 then 1 else 0) +
+    (if g 0 && g 2 then 1 else 0) + (if g 1 && g 3 then 1 else 0) +
+    (if g 4 && g 6 then 1 else 0) + (if g 5 && g 7 then 1 else 0) +
+    (if g 0 && g 4 then 1 else 0) + (if g 1 && g 5 then 1 else 0) +
+    (if g 2 && g 6 then 1 else 0) + (if g 3 && g 7 then 1 else 0) +
+    (if g 8 && g 9 then 1 else 0) + (if g 10 && g 11 then 1 else 0) +
+    (if g 12 && g 13 then 1 else 0) + (if g 14 && g 15 then 1 else 0) +
+    (if g 8 && g 10 then 1 else 0) + (if g 9 && g 11 then 1 else 0) +
+    (if g 12 && g 14 then 1 else 0) + (if g 13 && g 15 then 1 else 0) +
+    (if g 8 && g 12 then 1 else 0) + (if g 9 && g 13 then 1 else 0) +
+    (if g 10 && g 14 then 1 else 0) + (if g 11 && g 15 then 1 else 0) +
+    (if g 0 && g 8 then 1 else 0) + (if g 1 && g 9 then 1 else 0) +
+    (if g 2 && g 10 then 1 else 0) + (if g 3 && g 11 then 1 else 0) +
+    (if g 4 && g 12 then 1 else 0) + (if g 5 && g 13 then 1 else 0) +
+    (if g 6 && g 14 then 1 else 0) + (if g 7 && g 15 then 1 else 0)
+  have hsum : cutQ4 g + 2 * both = 4 * popQ4 g := by
+    unfold cutQ4 popQ4
+    dsimp only [both]
+    have h01 := he (g 0) (g 1); have h23 := he (g 2) (g 3); have h45 := he (g 4) (g 5); have h67 := he (g 6) (g 7)
+    have h02 := he (g 0) (g 2); have h13 := he (g 1) (g 3); have h46 := he (g 4) (g 6); have h57 := he (g 5) (g 7)
+    have h04 := he (g 0) (g 4); have h15 := he (g 1) (g 5); have h26 := he (g 2) (g 6); have h37 := he (g 3) (g 7)
+    have h89 := he (g 8) (g 9); have h1011 := he (g 10) (g 11); have h1213 := he (g 12) (g 13); have h1415 := he (g 14) (g 15)
+    have h810 := he (g 8) (g 10); have h911 := he (g 9) (g 11); have h1214 := he (g 12) (g 14); have h1315 := he (g 13) (g 15)
+    have h812 := he (g 8) (g 12); have h913 := he (g 9) (g 13); have h1014 := he (g 10) (g 14); have h1115 := he (g 11) (g 15)
+    have h08 := he (g 0) (g 8); have h19 := he (g 1) (g 9); have h210 := he (g 2) (g 10); have h311 := he (g 3) (g 11)
+    have h412 := he (g 4) (g 12); have h513 := he (g 5) (g 13); have h614 := he (g 6) (g 14); have h715 := he (g 7) (g 15)
+    linarith
+  omega
+
+private lemma bool_not_bne_not (a b : Bool) : (!a != !b) = (a != b) := by
+  cases a <;> cases b <;> rfl
+
+private lemma bool_bne_comm (a b : Bool) : (a != b) = (b != a) := by
+  cases a <;> cases b <;> rfl
+
+/-- Every nonconstant `g : Fin 16 → Bool` has at least `4` cut edges in `Q_4`. -/
+lemma cutQ4_ge_four_of_nonconst (g : Fin 16 → Bool) (hnc0 : popQ4 g ≠ 0) (hnc16 : popQ4 g ≠ 16) :
+    4 ≤ cutQ4 g := by
+  have hle : popQ4 g ≤ 16 := by
+    rw [popQ4_eq_card]
+    calc (Finset.univ.filter (fun v : Fin 16 => g v = true)).card
+        ≤ (Finset.univ : Finset (Fin 16)).card := Finset.card_filter_le _ _
+      _ = 16 := by simp
+  by_cases h1 : popQ4 g = 1 ∨ popQ4 g = 15
+  · have hw12 := W2_univ_weight_one g h1
+    have hid := W2_univ_edge_identity g
+    have hall1 : ∀ u : Fin 16, cutQ4 (fun x => x == u) = 4 := by decide
+    have hnot : cutQ4 (fun x => !g x) = cutQ4 g := by
+      unfold cutQ4; simp only [bool_not_bne_not]
+    have hcard_eq := popQ4_eq_card g
+    have hcomp : (Finset.univ.filter (fun v : Fin 16 => g v = true)).card +
+        (Finset.univ.filter (fun v : Fin 16 => g v = false)).card = 16 := by
+      have h1' := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 16)))
+        (p := fun v => g v = true)
+      have h2' : Finset.univ.filter (fun v : Fin 16 => ¬ g v = true) =
+          Finset.univ.filter (fun v : Fin 16 => g v = false) := by
+        ext v; cases g v <;> simp
+      rw [h2'] at h1'; simpa using h1'
+    rcases h1 with h1' | h15'
+    · have hc1 : (Finset.univ.filter (fun v : Fin 16 => g v = true)).card = 1 := by omega
+      obtain ⟨u, hu⟩ := Finset.card_eq_one.mp hc1
+      have hfun : g = fun x => x == u := by
+        ext x
+        have hx : x ∈ Finset.univ.filter (fun v : Fin 16 => g v = true) ↔ x = u := by
+          rw [hu, Finset.mem_singleton]
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+        by_cases hxu : x = u
+        · rw [hx.mpr hxu]; simp [hxu]
+        · cases hgx : g x
+          · simp [hxu]
+          · exact absurd (hx.mp hgx) hxu
+      rw [hfun, hall1 u]
+    · have hc1 : (Finset.univ.filter (fun v : Fin 16 => g v = false)).card = 1 := by omega
+      obtain ⟨u, hu⟩ := Finset.card_eq_one.mp hc1
+      have hfun : (fun x => !g x) = fun x => x == u := by
+        ext x
+        have hx : x ∈ Finset.univ.filter (fun v : Fin 16 => g v = false) ↔ x = u := by
+          rw [hu, Finset.mem_singleton]
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+        by_cases hxu : x = u
+        · rw [hx.mpr hxu]; simp [hxu]
+        · cases hgx : g x
+          · exact absurd (hx.mp hgx) hxu
+          · simp [hxu]
+      rw [← hnot, hfun, hall1 u]
+  · by_cases h2 : popQ4 g = 2 ∨ popQ4 g = 14
+    · have hnot : cutQ4 (fun x => !g x) = cutQ4 g := by
+        unfold cutQ4; simp only [bool_not_bne_not]
+      have hall_b : (List.finRange 16).all (fun a =>
+          (List.finRange 16).all (fun b =>
+            Nat.ble b.val a.val || Nat.ble 6 (cutQ4 (fun x => x == a || x == b)))) = true := by
+        decide
+      have hall2 : ∀ a b : Fin 16, a ≠ b → 6 ≤ cutQ4 (fun x => x == a || x == b) := by
+        intro a b hab
+        rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hab) with hlt | hgt
+        · have ha := List.all_eq_true.mp hall_b a (List.mem_finRange a)
+          have hb := List.all_eq_true.mp ha b (List.mem_finRange b)
+          simp only [Bool.or_eq_true, Nat.ble_eq] at hb
+          rcases hb with hge | h6
+          · omega
+          · exact h6
+        · have ha := List.all_eq_true.mp hall_b b (List.mem_finRange b)
+          have hb := List.all_eq_true.mp ha a (List.mem_finRange a)
+          simp only [Bool.or_eq_true, Nat.ble_eq] at hb
+          have heq : (fun x : Fin 16 => x == a || x == b) = (fun x => x == b || x == a) := by
+            ext x; exact Bool.or_comm _ _
+          rw [heq]
+          rcases hb with hge | h6
+          · omega
+          · exact h6
+      have hcard_eq := popQ4_eq_card g
+      have hcomp : (Finset.univ.filter (fun v : Fin 16 => g v = true)).card +
+          (Finset.univ.filter (fun v : Fin 16 => g v = false)).card = 16 := by
+        have h1' := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 16)))
+          (p := fun v => g v = true)
+        have h2' : Finset.univ.filter (fun v : Fin 16 => ¬ g v = true) =
+            Finset.univ.filter (fun v : Fin 16 => g v = false) := by
+          ext v; cases g v <;> simp
+        rw [h2'] at h1'; simpa using h1'
+      rcases h2 with h2' | h14'
+      · have hc2 : (Finset.univ.filter (fun v : Fin 16 => g v = true)).card = 2 := by omega
+        obtain ⟨u, v, huv, hset⟩ := Finset.card_eq_two.mp hc2
+        have hfun : g = fun x => x == u || x == v := by
+          ext x
+          have hx : x ∈ Finset.univ.filter (fun w : Fin 16 => g w = true) ↔ x = u ∨ x = v := by
+            rw [hset]; simp
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+          by_cases hxv : x = u ∨ x = v
+          · rw [hx.mpr hxv]; rcases hxv with rfl | rfl <;> simp
+          · cases hgx : g x
+            · have h' := not_or.mp hxv; simp [h'.1, h'.2]
+            · exact absurd (hx.mp hgx) hxv
+        rw [hfun]; have := hall2 u v huv; omega
+      · have hc2 : (Finset.univ.filter (fun v : Fin 16 => g v = false)).card = 2 := by omega
+        obtain ⟨u, v, huv, hset⟩ := Finset.card_eq_two.mp hc2
+        have hfun : (fun x => !g x) = fun x => x == u || x == v := by
+          ext x
+          have hx : x ∈ Finset.univ.filter (fun w : Fin 16 => g w = false) ↔ x = u ∨ x = v := by
+            rw [hset]; simp
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+          by_cases hxv : x = u ∨ x = v
+          · rw [hx.mpr hxv]; rcases hxv with rfl | rfl <;> simp
+          · cases hgx : g x
+            · exact absurd (hx.mp hgx) hxv
+            · have h' := not_or.mp hxv; simp [h'.1, h'.2]
+        rw [← hnot, hfun]; have := hall2 u v huv; omega
+    · have := cutQ4_ge_eight_of_mid_weight g (by omega) (by omega); omega
+
+/-- Two-constant sharp charge of `g0` on the 24 three-faces containing player 0 in Case `k = 1 (1+3)`
+    (`lam = (+1, +1, +1, -1)`): 12 mixed `(a, 3)` squares (`sqTwoConstDiff`) and 12 pure squares (`sqTwoConstSame true`). -/
+def W_k1_13 (g : Fin 16 → Bool) : ℕ :=
+  -- 12 mixed squares containing bit 0 (player 4, sign -1):
+  sqTwoConstDiff (g 0) (g 1) (g 8) (g 9) + sqTwoConstDiff (g 2) (g 3) (g 10) (g 11) +
+  sqTwoConstDiff (g 4) (g 5) (g 12) (g 13) + sqTwoConstDiff (g 6) (g 7) (g 14) (g 15) +
+  sqTwoConstDiff (g 0) (g 1) (g 4) (g 5) + sqTwoConstDiff (g 2) (g 3) (g 6) (g 7) +
+  sqTwoConstDiff (g 8) (g 9) (g 12) (g 13) + sqTwoConstDiff (g 10) (g 11) (g 14) (g 15) +
+  sqTwoConstDiff (g 0) (g 1) (g 2) (g 3) + sqTwoConstDiff (g 4) (g 5) (g 6) (g 7) +
+  sqTwoConstDiff (g 8) (g 9) (g 10) (g 11) + sqTwoConstDiff (g 12) (g 13) (g 14) (g 15) +
+  -- 12 pure squares on players {1, 2, 3} (all sign +1):
+  sqTwoConstSame true (g 0) (g 4) (g 8) (g 12) + sqTwoConstSame true (g 1) (g 5) (g 9) (g 13) +
+  sqTwoConstSame true (g 2) (g 6) (g 10) (g 14) + sqTwoConstSame true (g 3) (g 7) (g 11) (g 15) +
+  sqTwoConstSame true (g 0) (g 2) (g 8) (g 10) + sqTwoConstSame true (g 1) (g 3) (g 9) (g 11) +
+  sqTwoConstSame true (g 4) (g 6) (g 12) (g 14) + sqTwoConstSame true (g 5) (g 7) (g 13) (g 15) +
+  sqTwoConstSame true (g 0) (g 2) (g 4) (g 6) + sqTwoConstSame true (g 1) (g 3) (g 5) (g 7) +
+  sqTwoConstSame true (g 8) (g 10) (g 12) (g 14) + sqTwoConstSame true (g 9) (g 11) (g 13) (g 15)
+
+/-- **Case `k = 1 (1+3)`:** Every nonconstant `g0 : Q_4 → Bool` satisfies `W_k1_13 g0 ≥ 10`.
+    Combined with the `4` disjoint `{1, 2, 3}` Type-A faces (`4 * 6 = 24` by
+    `typeA_all_six_single_typeB_ge_6`), total 3-face slack is `≥ 24 + 10 = 34 ≥ 31`! -/
+theorem case_k1_13_defect_ge_31 (g0 : Fin 16 → Bool) (hnc0 : popQ4 g0 ≠ 0) (hnc16 : popQ4 g0 ≠ 16) :
+    34 ≤ 24 + W_k1_13 g0 := by
+  have hcut4 := cutQ4_ge_four_of_nonconst g0 hnc0 hnc16
+  have h5cut : 5 * cutQ4 g0 ≤ 2 * W_k1_13 g0 := by
+    have hmixed :
+        3 * (sqCut (g0 0) (g0 1) (g0 8) (g0 9) + sqCut (g0 2) (g0 3) (g0 10) (g0 11) +
+             sqCut (g0 4) (g0 5) (g0 12) (g0 13) + sqCut (g0 6) (g0 7) (g0 14) (g0 15) +
+             sqCut (g0 0) (g0 1) (g0 4) (g0 5) + sqCut (g0 2) (g0 3) (g0 6) (g0 7) +
+             sqCut (g0 8) (g0 9) (g0 12) (g0 13) + sqCut (g0 10) (g0 11) (g0 14) (g0 15) +
+             sqCut (g0 0) (g0 1) (g0 2) (g0 3) + sqCut (g0 4) (g0 5) (g0 6) (g0 7) +
+             sqCut (g0 8) (g0 9) (g0 10) (g0 11) + sqCut (g0 12) (g0 13) (g0 14) (g0 15)) +
+        (sqCut (g0 0) (g0 4) (g0 8) (g0 12) + sqCut (g0 1) (g0 5) (g0 9) (g0 13) +
+         sqCut (g0 2) (g0 6) (g0 10) (g0 14) + sqCut (g0 3) (g0 7) (g0 11) (g0 15) +
+         sqCut (g0 0) (g0 2) (g0 8) (g0 10) + sqCut (g0 1) (g0 3) (g0 9) (g0 11) +
+         sqCut (g0 4) (g0 6) (g0 12) (g0 14) + sqCut (g0 5) (g0 7) (g0 13) (g0 15) +
+         sqCut (g0 0) (g0 2) (g0 4) (g0 6) + sqCut (g0 1) (g0 3) (g0 5) (g0 7) +
+         sqCut (g0 8) (g0 10) (g0 12) (g0 14) + sqCut (g0 9) (g0 11) (g0 13) (g0 15))
+        ≤ 2 * W_k1_13 g0 := by
+      unfold W_k1_13
+      have := sqTwoConstDiff_ge_three_cut (g0 0) (g0 1) (g0 8) (g0 9)
+      have := sqTwoConstDiff_ge_three_cut (g0 2) (g0 3) (g0 10) (g0 11)
+      have := sqTwoConstDiff_ge_three_cut (g0 4) (g0 5) (g0 12) (g0 13)
+      have := sqTwoConstDiff_ge_three_cut (g0 6) (g0 7) (g0 14) (g0 15)
+      have := sqTwoConstDiff_ge_three_cut (g0 0) (g0 1) (g0 4) (g0 5)
+      have := sqTwoConstDiff_ge_three_cut (g0 2) (g0 3) (g0 6) (g0 7)
+      have := sqTwoConstDiff_ge_three_cut (g0 8) (g0 9) (g0 12) (g0 13)
+      have := sqTwoConstDiff_ge_three_cut (g0 10) (g0 11) (g0 14) (g0 15)
+      have := sqTwoConstDiff_ge_three_cut (g0 0) (g0 1) (g0 2) (g0 3)
+      have := sqTwoConstDiff_ge_three_cut (g0 4) (g0 5) (g0 6) (g0 7)
+      have := sqTwoConstDiff_ge_three_cut (g0 8) (g0 9) (g0 10) (g0 11)
+      have := sqTwoConstDiff_ge_three_cut (g0 12) (g0 13) (g0 14) (g0 15)
+      have := sqTwoConstSame_ge_cut true (g0 0) (g0 4) (g0 8) (g0 12)
+      have := sqTwoConstSame_ge_cut true (g0 1) (g0 5) (g0 9) (g0 13)
+      have := sqTwoConstSame_ge_cut true (g0 2) (g0 6) (g0 10) (g0 14)
+      have := sqTwoConstSame_ge_cut true (g0 3) (g0 7) (g0 11) (g0 15)
+      have := sqTwoConstSame_ge_cut true (g0 0) (g0 2) (g0 8) (g0 10)
+      have := sqTwoConstSame_ge_cut true (g0 1) (g0 3) (g0 9) (g0 11)
+      have := sqTwoConstSame_ge_cut true (g0 4) (g0 6) (g0 12) (g0 14)
+      have := sqTwoConstSame_ge_cut true (g0 5) (g0 7) (g0 13) (g0 15)
+      have := sqTwoConstSame_ge_cut true (g0 0) (g0 2) (g0 4) (g0 6)
+      have := sqTwoConstSame_ge_cut true (g0 1) (g0 3) (g0 5) (g0 7)
+      have := sqTwoConstSame_ge_cut true (g0 8) (g0 10) (g0 12) (g0 14)
+      have := sqTwoConstSame_ge_cut true (g0 9) (g0 11) (g0 13) (g0 15)
+      linarith
+    have hedg :
+        3 * (sqCut (g0 0) (g0 1) (g0 8) (g0 9) + sqCut (g0 2) (g0 3) (g0 10) (g0 11) +
+             sqCut (g0 4) (g0 5) (g0 12) (g0 13) + sqCut (g0 6) (g0 7) (g0 14) (g0 15) +
+             sqCut (g0 0) (g0 1) (g0 4) (g0 5) + sqCut (g0 2) (g0 3) (g0 6) (g0 7) +
+             sqCut (g0 8) (g0 9) (g0 12) (g0 13) + sqCut (g0 10) (g0 11) (g0 14) (g0 15) +
+             sqCut (g0 0) (g0 1) (g0 2) (g0 3) + sqCut (g0 4) (g0 5) (g0 6) (g0 7) +
+             sqCut (g0 8) (g0 9) (g0 10) (g0 11) + sqCut (g0 12) (g0 13) (g0 14) (g0 15)) +
+        (sqCut (g0 0) (g0 4) (g0 8) (g0 12) + sqCut (g0 1) (g0 5) (g0 9) (g0 13) +
+         sqCut (g0 2) (g0 6) (g0 10) (g0 14) + sqCut (g0 3) (g0 7) (g0 11) (g0 15) +
+         sqCut (g0 0) (g0 2) (g0 8) (g0 10) + sqCut (g0 1) (g0 3) (g0 9) (g0 11) +
+         sqCut (g0 4) (g0 6) (g0 12) (g0 14) + sqCut (g0 5) (g0 7) (g0 13) (g0 15) +
+         sqCut (g0 0) (g0 2) (g0 4) (g0 6) + sqCut (g0 1) (g0 3) (g0 5) (g0 7) +
+         sqCut (g0 8) (g0 10) (g0 12) (g0 14) + sqCut (g0 9) (g0 11) (g0 13) (g0 15)) =
+        5 * cutQ4 g0 + 4 * ((if g0 0 != g0 1 then 1 else 0) + (if g0 2 != g0 3 then 1 else 0) +
+          (if g0 4 != g0 5 then 1 else 0) + (if g0 6 != g0 7 then 1 else 0) +
+          (if g0 8 != g0 9 then 1 else 0) + (if g0 10 != g0 11 then 1 else 0) +
+          (if g0 12 != g0 13 then 1 else 0) + (if g0 14 != g0 15 then 1 else 0)) := by
+      unfold cutQ4 sqCut; ring
+    omega
+  omega
+
+/-- Two-constant sharp charge of `g0` on the 24 three-faces containing player 0 in Case `k = 1 (2+2)`
+    (`lam = (+1, +1, -1, -1)`): 16 mixed squares (`sqTwoConstDiff`), 4 `(+1,+1)` squares, 4 `(-1,-1)` squares. -/
+def W_k1_22 (g : Fin 16 → Bool) : ℕ :=
+  -- 4 pure (+1, +1) squares on bits 3,2 (players 1,2):
+  sqTwoConstSame true (g 0) (g 4) (g 8) (g 12) + sqTwoConstSame true (g 1) (g 5) (g 9) (g 13) +
+  sqTwoConstSame true (g 2) (g 6) (g 10) (g 14) + sqTwoConstSame true (g 3) (g 7) (g 11) (g 15) +
+  -- 4 pure (-1, -1) squares on bits 1,0 (players 3,4):
+  sqTwoConstSame false (g 0) (g 1) (g 2) (g 3) + sqTwoConstSame false (g 4) (g 5) (g 6) (g 7) +
+  sqTwoConstSame false (g 8) (g 9) (g 10) (g 11) + sqTwoConstSame false (g 12) (g 13) (g 14) (g 15) +
+  -- 16 mixed (+1, -1) squares:
+  sqTwoConstDiff (g 0) (g 2) (g 8) (g 10) + sqTwoConstDiff (g 1) (g 3) (g 9) (g 11) +
+  sqTwoConstDiff (g 4) (g 6) (g 12) (g 14) + sqTwoConstDiff (g 5) (g 7) (g 13) (g 15) +
+  sqTwoConstDiff (g 0) (g 1) (g 8) (g 9) + sqTwoConstDiff (g 2) (g 3) (g 10) (g 11) +
+  sqTwoConstDiff (g 4) (g 5) (g 12) (g 13) + sqTwoConstDiff (g 6) (g 7) (g 14) (g 15) +
+  sqTwoConstDiff (g 0) (g 2) (g 4) (g 6) + sqTwoConstDiff (g 1) (g 3) (g 5) (g 7) +
+  sqTwoConstDiff (g 8) (g 10) (g 12) (g 14) + sqTwoConstDiff (g 9) (g 11) (g 13) (g 15) +
+  sqTwoConstDiff (g 0) (g 1) (g 4) (g 5) + sqTwoConstDiff (g 2) (g 3) (g 6) (g 7) +
+  sqTwoConstDiff (g 8) (g 9) (g 12) (g 13) + sqTwoConstDiff (g 10) (g 11) (g 14) (g 15)
+
+/-- On any `Q_3` cube, having a `diag2` square forces `cut3 ≥ 6` and `2 ≤ pop3 ≤ 6`. -/
+private lemma q3_diag2_cut3_ge_six_ok :
+    allB8 (fun b0 b1 b2 b3 b4 b5 b6 b7 =>
+      (sqDiag2 b0 b1 b2 b3 + sqDiag2 b4 b5 b6 b7 +
+       sqDiag2 b0 b1 b4 b5 + sqDiag2 b2 b3 b6 b7 +
+       sqDiag2 b0 b2 b4 b6 + sqDiag2 b1 b3 b5 b7 == 0) ||
+      (Nat.ble 6 (cut3Bits b0 b1 b2 b3 b4 b5 b6 b7) &&
+       Nat.ble 2 (pop3Bits b0 b1 b2 b3 b4 b5 b6 b7) &&
+       Nat.ble (pop3Bits b0 b1 b2 b3 b4 b5 b6 b7) 6)) = true := by
+  decide
+
+private lemma q3_diag2_pair_ge9 :
+    ∀ a b : Fin 9, 2 ≤ a.val → a.val ≤ 6 → 3 ≤ a.val + b.val → a.val + b.val ≤ 13 →
+      9 ≤ 6 + (harper3 b.val : ℤ) + max ((a.val : ℤ) - (b.val : ℤ)) ((b.val : ℤ) - (a.val : ℤ)) := by
+  decide
+
+private lemma cutQ4_ge_nine_of_split (h0 h1 : Fin 8 → Bool) (g : Fin 16 → Bool)
+    (hpop : popQ4 g = pop3 h0 + pop3 h1)
+    (hcut : (cutQ4 g : ℤ) = (cut3 h0 : ℤ) + (cut3 h1 : ℤ) +
+      ((if h0 0 != h1 0 then 1 else 0) + (if h0 1 != h1 1 then 1 else 0) +
+       (if h0 2 != h1 2 then 1 else 0) + (if h0 3 != h1 3 then 1 else 0) +
+       (if h0 4 != h1 4 then 1 else 0) + (if h0 5 != h1 5 then 1 else 0) +
+       (if h0 6 != h1 6 then 1 else 0) + (if h0 7 != h1 7 then 1 else 0)))
+    (hlo : 3 ≤ popQ4 g) (hhi : popQ4 g ≤ 13)
+    (hd : 0 < sqDiag2 (h0 0) (h0 1) (h0 2) (h0 3) + sqDiag2 (h0 4) (h0 5) (h0 6) (h0 7) +
+              sqDiag2 (h0 0) (h0 1) (h0 4) (h0 5) + sqDiag2 (h0 2) (h0 3) (h0 6) (h0 7) +
+              sqDiag2 (h0 0) (h0 2) (h0 4) (h0 6) + sqDiag2 (h0 1) (h0 3) (h0 5) (h0 7)) :
+    9 ≤ cutQ4 g := by
+  have hok := allB8_ok q3_diag2_cut3_ge_six_ok (h0 0) (h0 1) (h0 2) (h0 3) (h0 4) (h0 5) (h0 6) (h0 7)
+  simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, Nat.ble_eq] at hok
+  have h6 : 6 ≤ cut3 h0 ∧ 2 ≤ pop3 h0 ∧ pop3 h0 ≤ 6 := by
+    rcases hok with h0z | ⟨⟨h6, hp2⟩, hp6⟩
+    · omega
+    · exact ⟨h6, hp2, hp6⟩
+  have hb_le := pop3_le_eight h1
+  have h1c := harper3_fn h1
+  have hcr := diff_pop3_le_cross h0 h1
+  have hpair := q3_diag2_pair_ge9 ⟨pop3 h0, by omega⟩ ⟨pop3 h1, by omega⟩
+    (by dsimp; omega) (by dsimp; omega) (by dsimp; omega) (by dsimp; omega)
+  dsimp at hpair
+  omega
+
+/-- **Exact `k = 1 (2+2)` mid-weight theorem (`3 ≤ popQ4 g0 ≤ 13`):**
+    For ALL mid-weight functions on `Q_4`, the two-constant sharp charge already satisfies `W_k1_22 g0 ≥ 35 ≥ 31`! -/
+theorem case_k1_22_mid_weight_ge_35 (g : Fin 16 → Bool) (hlo : 3 ≤ popQ4 g) (hhi : popQ4 g ≤ 13) :
+    35 ≤ W_k1_22 g := by
+  have hcut8 := cutQ4_ge_eight_of_mid_weight g hlo hhi
+  have heven := cutQ4_even g
+  have h7cut : 7 * cutQ4 g ≤ 2 * W_k1_22 g := by
+    have hstep :
+        (sqCut (g 0) (g 4) (g 8) (g 12) + sqCut (g 1) (g 5) (g 9) (g 13) +
+         sqCut (g 2) (g 6) (g 10) (g 14) + sqCut (g 3) (g 7) (g 11) (g 15) +
+         sqCut (g 0) (g 1) (g 2) (g 3) + sqCut (g 4) (g 5) (g 6) (g 7) +
+         sqCut (g 8) (g 9) (g 10) (g 11) + sqCut (g 12) (g 13) (g 14) (g 15)) +
+        3 * (sqCut (g 0) (g 2) (g 8) (g 10) + sqCut (g 1) (g 3) (g 9) (g 11) +
+             sqCut (g 4) (g 6) (g 12) (g 14) + sqCut (g 5) (g 7) (g 13) (g 15) +
+             sqCut (g 0) (g 1) (g 8) (g 9) + sqCut (g 2) (g 3) (g 10) (g 11) +
+             sqCut (g 4) (g 5) (g 12) (g 13) + sqCut (g 6) (g 7) (g 14) (g 15) +
+             sqCut (g 0) (g 2) (g 4) (g 6) + sqCut (g 1) (g 3) (g 5) (g 7) +
+             sqCut (g 8) (g 10) (g 12) (g 14) + sqCut (g 9) (g 11) (g 13) (g 15) +
+             sqCut (g 0) (g 1) (g 4) (g 5) + sqCut (g 2) (g 3) (g 6) (g 7) +
+             sqCut (g 8) (g 9) (g 12) (g 13) + sqCut (g 10) (g 11) (g 14) (g 15))
+        ≤ 2 * W_k1_22 g := by
+      unfold W_k1_22
+      have := sqTwoConstSame_ge_cut true (g 0) (g 4) (g 8) (g 12)
+      have := sqTwoConstSame_ge_cut true (g 1) (g 5) (g 9) (g 13)
+      have := sqTwoConstSame_ge_cut true (g 2) (g 6) (g 10) (g 14)
+      have := sqTwoConstSame_ge_cut true (g 3) (g 7) (g 11) (g 15)
+      have := sqTwoConstSame_ge_cut false (g 0) (g 1) (g 2) (g 3)
+      have := sqTwoConstSame_ge_cut false (g 4) (g 5) (g 6) (g 7)
+      have := sqTwoConstSame_ge_cut false (g 8) (g 9) (g 10) (g 11)
+      have := sqTwoConstSame_ge_cut false (g 12) (g 13) (g 14) (g 15)
+      have := sqTwoConstDiff_ge_three_cut (g 0) (g 2) (g 8) (g 10)
+      have := sqTwoConstDiff_ge_three_cut (g 1) (g 3) (g 9) (g 11)
+      have := sqTwoConstDiff_ge_three_cut (g 4) (g 6) (g 12) (g 14)
+      have := sqTwoConstDiff_ge_three_cut (g 5) (g 7) (g 13) (g 15)
+      have := sqTwoConstDiff_ge_three_cut (g 0) (g 1) (g 8) (g 9)
+      have := sqTwoConstDiff_ge_three_cut (g 2) (g 3) (g 10) (g 11)
+      have := sqTwoConstDiff_ge_three_cut (g 4) (g 5) (g 12) (g 13)
+      have := sqTwoConstDiff_ge_three_cut (g 6) (g 7) (g 14) (g 15)
+      have := sqTwoConstDiff_ge_three_cut (g 0) (g 2) (g 4) (g 6)
+      have := sqTwoConstDiff_ge_three_cut (g 1) (g 3) (g 5) (g 7)
+      have := sqTwoConstDiff_ge_three_cut (g 8) (g 10) (g 12) (g 14)
+      have := sqTwoConstDiff_ge_three_cut (g 9) (g 11) (g 13) (g 15)
+      have := sqTwoConstDiff_ge_three_cut (g 0) (g 1) (g 4) (g 5)
+      have := sqTwoConstDiff_ge_three_cut (g 2) (g 3) (g 6) (g 7)
+      have := sqTwoConstDiff_ge_three_cut (g 8) (g 9) (g 12) (g 13)
+      have := sqTwoConstDiff_ge_three_cut (g 10) (g 11) (g 14) (g 15)
+      linarith
+    have hedg : 7 * cutQ4 g =
+        (sqCut (g 0) (g 4) (g 8) (g 12) + sqCut (g 1) (g 5) (g 9) (g 13) +
+         sqCut (g 2) (g 6) (g 10) (g 14) + sqCut (g 3) (g 7) (g 11) (g 15) +
+         sqCut (g 0) (g 1) (g 2) (g 3) + sqCut (g 4) (g 5) (g 6) (g 7) +
+         sqCut (g 8) (g 9) (g 10) (g 11) + sqCut (g 12) (g 13) (g 14) (g 15)) +
+        3 * (sqCut (g 0) (g 2) (g 8) (g 10) + sqCut (g 1) (g 3) (g 9) (g 11) +
+             sqCut (g 4) (g 6) (g 12) (g 14) + sqCut (g 5) (g 7) (g 13) (g 15) +
+             sqCut (g 0) (g 1) (g 8) (g 9) + sqCut (g 2) (g 3) (g 10) (g 11) +
+             sqCut (g 4) (g 5) (g 12) (g 13) + sqCut (g 6) (g 7) (g 14) (g 15) +
+             sqCut (g 0) (g 2) (g 4) (g 6) + sqCut (g 1) (g 3) (g 5) (g 7) +
+             sqCut (g 8) (g 10) (g 12) (g 14) + sqCut (g 9) (g 11) (g 13) (g 15) +
+             sqCut (g 0) (g 1) (g 4) (g 5) + sqCut (g 2) (g 3) (g 6) (g 7) +
+             sqCut (g 8) (g 9) (g 12) (g 13) + sqCut (g 10) (g 11) (g 14) (g 15)) := by
+      unfold cutQ4 sqCut; ring
+    omega
+  by_cases hc10 : 10 ≤ cutQ4 g
+  · omega
+  · have hc8 : cutQ4 g = 8 := by omega
+    -- Show all 16 mixed squares have sqDiag2 = 0 (since any diag2 square forces cutQ4 ≥ 9 > 8!)
+    let c0 : Fin 8 → Bool := fun | 0 => g 0 | 1 => g 1 | 2 => g 2 | 3 => g 3 | 4 => g 4 | 5 => g 5 | 6 => g 6 | 7 => g 7
+    let c1 : Fin 8 → Bool := fun | 0 => g 8 | 1 => g 9 | 2 => g 10 | 3 => g 11 | 4 => g 12 | 5 => g 13 | 6 => g 14 | 7 => g 15
+    let c2 : Fin 8 → Bool := fun | 0 => g 0 | 1 => g 1 | 2 => g 2 | 3 => g 3 | 4 => g 8 | 5 => g 9 | 6 => g 10 | 7 => g 11
+    let c3 : Fin 8 → Bool := fun | 0 => g 4 | 1 => g 5 | 2 => g 6 | 3 => g 7 | 4 => g 12 | 5 => g 13 | 6 => g 14 | 7 => g 15
+    have hd_c0 : sqDiag2 (c0 0) (c0 1) (c0 2) (c0 3) + sqDiag2 (c0 4) (c0 5) (c0 6) (c0 7) +
+        sqDiag2 (c0 0) (c0 1) (c0 4) (c0 5) + sqDiag2 (c0 2) (c0 3) (c0 6) (c0 7) +
+        sqDiag2 (c0 0) (c0 2) (c0 4) (c0 6) + sqDiag2 (c0 1) (c0 3) (c0 5) (c0 7) = 0 := by
+      by_contra hpos
+      have := cutQ4_ge_nine_of_split c0 c1 g (by unfold popQ4 pop3 c0 c1; ring)
+        (by unfold cutQ4 cut3 c0 c1; push_cast; ring) hlo hhi (by omega)
+      omega
+    have hd_c1 : sqDiag2 (c1 0) (c1 1) (c1 2) (c1 3) + sqDiag2 (c1 4) (c1 5) (c1 6) (c1 7) +
+        sqDiag2 (c1 0) (c1 1) (c1 4) (c1 5) + sqDiag2 (c1 2) (c1 3) (c1 6) (c1 7) +
+        sqDiag2 (c1 0) (c1 2) (c1 4) (c1 6) + sqDiag2 (c1 1) (c1 3) (c1 5) (c1 7) = 0 := by
+      by_contra hpos
+      have := cutQ4_ge_nine_of_split c1 c0 g (by unfold popQ4 pop3 c0 c1; ring)
+        (by unfold cutQ4 cut3 c0 c1; push_cast; simp only [bool_bne_comm]; ring) hlo hhi (by omega)
+      omega
+    have hd_c2 : sqDiag2 (c2 0) (c2 1) (c2 2) (c2 3) + sqDiag2 (c2 4) (c2 5) (c2 6) (c2 7) +
+        sqDiag2 (c2 0) (c2 1) (c2 4) (c2 5) + sqDiag2 (c2 2) (c2 3) (c2 6) (c2 7) +
+        sqDiag2 (c2 0) (c2 2) (c2 4) (c2 6) + sqDiag2 (c2 1) (c2 3) (c2 5) (c2 7) = 0 := by
+      by_contra hpos
+      have := cutQ4_ge_nine_of_split c2 c3 g (by unfold popQ4 pop3 c2 c3; ring)
+        (by unfold cutQ4 cut3 c2 c3; push_cast; ring) hlo hhi (by omega)
+      omega
+    have hd_c3 : sqDiag2 (c3 0) (c3 1) (c3 2) (c3 3) + sqDiag2 (c3 4) (c3 5) (c3 6) (c3 7) +
+        sqDiag2 (c3 0) (c3 1) (c3 4) (c3 5) + sqDiag2 (c3 2) (c3 3) (c3 6) (c3 7) +
+        sqDiag2 (c3 0) (c3 2) (c3 4) (c3 6) + sqDiag2 (c3 1) (c3 3) (c3 5) (c3 7) = 0 := by
+      by_contra hpos
+      have := cutQ4_ge_nine_of_split c3 c2 g (by unfold popQ4 pop3 c2 c3; ring)
+        (by unfold cutQ4 cut3 c2 c3; push_cast; simp only [bool_bne_comm]; ring) hlo hhi (by omega)
+      omega
+    dsimp only [c0, c1, c2, c3] at hd_c0 hd_c1 hd_c2 hd_c3
+    have h9cut : 9 * cutQ4 g ≤ 2 * W_k1_22 g := by
+      have hstep :
+          (sqCut (g 0) (g 4) (g 8) (g 12) + sqCut (g 1) (g 5) (g 9) (g 13) +
+           sqCut (g 2) (g 6) (g 10) (g 14) + sqCut (g 3) (g 7) (g 11) (g 15) +
+           sqCut (g 0) (g 1) (g 2) (g 3) + sqCut (g 4) (g 5) (g 6) (g 7) +
+           sqCut (g 8) (g 9) (g 10) (g 11) + sqCut (g 12) (g 13) (g 14) (g 15)) +
+          4 * (sqCut (g 0) (g 2) (g 8) (g 10) + sqCut (g 1) (g 3) (g 9) (g 11) +
+               sqCut (g 4) (g 6) (g 12) (g 14) + sqCut (g 5) (g 7) (g 13) (g 15) +
+               sqCut (g 0) (g 1) (g 8) (g 9) + sqCut (g 2) (g 3) (g 10) (g 11) +
+               sqCut (g 4) (g 5) (g 12) (g 13) + sqCut (g 6) (g 7) (g 14) (g 15) +
+               sqCut (g 0) (g 2) (g 4) (g 6) + sqCut (g 1) (g 3) (g 5) (g 7) +
+               sqCut (g 8) (g 10) (g 12) (g 14) + sqCut (g 9) (g 11) (g 13) (g 15) +
+               sqCut (g 0) (g 1) (g 4) (g 5) + sqCut (g 2) (g 3) (g 6) (g 7) +
+               sqCut (g 8) (g 9) (g 12) (g 13) + sqCut (g 10) (g 11) (g 14) (g 15))
+          ≤ 2 * W_k1_22 g := by
+        unfold W_k1_22
+        have := sqTwoConstSame_ge_cut true (g 0) (g 4) (g 8) (g 12)
+        have := sqTwoConstSame_ge_cut true (g 1) (g 5) (g 9) (g 13)
+        have := sqTwoConstSame_ge_cut true (g 2) (g 6) (g 10) (g 14)
+        have := sqTwoConstSame_ge_cut true (g 3) (g 7) (g 11) (g 15)
+        have := sqTwoConstSame_ge_cut false (g 0) (g 1) (g 2) (g 3)
+        have := sqTwoConstSame_ge_cut false (g 4) (g 5) (g 6) (g 7)
+        have := sqTwoConstSame_ge_cut false (g 8) (g 9) (g 10) (g 11)
+        have := sqTwoConstSame_ge_cut false (g 12) (g 13) (g 14) (g 15)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 0) (g 2) (g 8) (g 10)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 1) (g 3) (g 9) (g 11)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 4) (g 6) (g 12) (g 14)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 5) (g 7) (g 13) (g 15)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 0) (g 1) (g 8) (g 9)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 2) (g 3) (g 10) (g 11)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 4) (g 5) (g 12) (g 13)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 6) (g 7) (g 14) (g 15)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 0) (g 2) (g 4) (g 6)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 1) (g 3) (g 5) (g 7)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 8) (g 10) (g 12) (g 14)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 9) (g 11) (g 13) (g 15)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 0) (g 1) (g 4) (g 5)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 2) (g 3) (g 6) (g 7)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 8) (g 9) (g 12) (g 13)
+        have := sqTwoConstDiff_eq_four_cut_sub_diag (g 10) (g 11) (g 14) (g 15)
+        linarith
+      have hedg : 9 * cutQ4 g =
+          (sqCut (g 0) (g 4) (g 8) (g 12) + sqCut (g 1) (g 5) (g 9) (g 13) +
+           sqCut (g 2) (g 6) (g 10) (g 14) + sqCut (g 3) (g 7) (g 11) (g 15) +
+           sqCut (g 0) (g 1) (g 2) (g 3) + sqCut (g 4) (g 5) (g 6) (g 7) +
+           sqCut (g 8) (g 9) (g 10) (g 11) + sqCut (g 12) (g 13) (g 14) (g 15)) +
+          4 * (sqCut (g 0) (g 2) (g 8) (g 10) + sqCut (g 1) (g 3) (g 9) (g 11) +
+               sqCut (g 4) (g 6) (g 12) (g 14) + sqCut (g 5) (g 7) (g 13) (g 15) +
+               sqCut (g 0) (g 1) (g 8) (g 9) + sqCut (g 2) (g 3) (g 10) (g 11) +
+               sqCut (g 4) (g 5) (g 12) (g 13) + sqCut (g 6) (g 7) (g 14) (g 15) +
+               sqCut (g 0) (g 2) (g 4) (g 6) + sqCut (g 1) (g 3) (g 5) (g 7) +
+               sqCut (g 8) (g 10) (g 12) (g 14) + sqCut (g 9) (g 11) (g 13) (g 15) +
+               sqCut (g 0) (g 1) (g 4) (g 5) + sqCut (g 2) (g 3) (g 6) (g 7) +
+               sqCut (g 8) (g 9) (g 12) (g 13) + sqCut (g 10) (g 11) (g 14) (g 15)) := by
+        unfold cutQ4 sqCut; ring
+      omega
+    omega
+
+/-- Checks if `g` has a `(-1,-1)`-slice (resp. `(+1,+1)`-slice) whose `{0,3,4}` (resp. `{0,1,2}`)
+    3-face is Type-A with ALL 6 of its squares bordering two Type-B 3-faces (`+12` by `typeA_all_six_double_typeB_ge_12`). -/
+def hasFullWeightTypeA_k1_22 (g : Fin 16 → Bool) : Bool :=
+  -- Row r in {0..3} has all 4 entries = false AND all 4 adjacent row-pairs in its 2 neighbor rows also false on its cols
+  -- Equivalently: g = false on row r AND g = false on both neighbor rows r^1 and r^2 (so all 4 mixed squares on row r are const false => Type B!)
+  let rowAllFalse (r : Fin 4) : Bool :=
+    !g ⟨4 * r.val, by omega⟩ && !g ⟨4 * r.val + 1, by omega⟩ &&
+    !g ⟨4 * r.val + 2, by omega⟩ && !g ⟨4 * r.val + 3, by omega⟩
+  let colAllTrue (c : Fin 4) : Bool :=
+    g ⟨c.val, by omega⟩ && g ⟨c.val + 4, by omega⟩ &&
+    g ⟨c.val + 8, by omega⟩ && g ⟨c.val + 12, by omega⟩
+  -- Row 0 neighbors: 1, 2; Row 1: 0, 3; Row 2: 0, 3; Row 3: 1, 2
+  (rowAllFalse 0 && rowAllFalse 1 && rowAllFalse 2) ||
+  (rowAllFalse 1 && rowAllFalse 0 && rowAllFalse 3) ||
+  (rowAllFalse 2 && rowAllFalse 0 && rowAllFalse 3) ||
+  (rowAllFalse 3 && rowAllFalse 1 && rowAllFalse 2) ||
+  (colAllTrue 0 && colAllTrue 1 && colAllTrue 2) ||
+  (colAllTrue 1 && colAllTrue 0 && colAllTrue 3) ||
+  (colAllTrue 2 && colAllTrue 0 && colAllTrue 3) ||
+  (colAllTrue 3 && colAllTrue 1 && colAllTrue 2)
+
+/-- **Complete Case `k = 1 (2+2)` Theorem (ALL 65,534 nonconstant `g0 : Q_4 → Bool`):**
+    Every nonconstant `g0` satisfies `W_k1_22 g0 + (if hasFullWeightTypeA_k1_22 g0 then 12 else 0) ≥ 32 ≥ 31`! -/
+theorem case_k1_22_defect_ge_31 (g : Fin 16 → Bool) (hnc0 : popQ4 g ≠ 0) (hnc16 : popQ4 g ≠ 16) :
+    32 ≤ W_k1_22 g + (if hasFullWeightTypeA_k1_22 g then 12 else 0) := by
+  have hle : popQ4 g ≤ 16 := by
+    rw [popQ4_eq_card]
+    calc (Finset.univ.filter (fun v : Fin 16 => g v = true)).card
+        ≤ (Finset.univ : Finset (Fin 16)).card := Finset.card_filter_le _ _
+      _ = 16 := by simp
+  by_cases hmid : 3 ≤ popQ4 g ∧ popQ4 g ≤ 13
+  · have := case_k1_22_mid_weight_ge_35 g hmid.1 hmid.2; omega
+  · have hcard_eq := popQ4_eq_card g
+    have hcomp : (Finset.univ.filter (fun v : Fin 16 => g v = true)).card +
+        (Finset.univ.filter (fun v : Fin 16 => g v = false)).card = 16 := by
+      have h1' := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 16)))
+        (p := fun v => g v = true)
+      have h2' : Finset.univ.filter (fun v : Fin 16 => ¬ g v = true) =
+          Finset.univ.filter (fun v : Fin 16 => g v = false) := by
+        ext v; cases g v <;> simp
+      rw [h2'] at h1'; simpa using h1'
+    have h1_ok : ∀ u : Fin 16,
+        32 ≤ W_k1_22 (fun x => x == u) + (if hasFullWeightTypeA_k1_22 (fun x => x == u) then 12 else 0) ∧
+        32 ≤ W_k1_22 (fun x => !(x == u)) + (if hasFullWeightTypeA_k1_22 (fun x => !(x == u)) then 12 else 0) := by
+      decide
+    have h2_bool : (List.finRange 16).all (fun a =>
+        (List.finRange 16).all (fun b =>
+          Nat.ble b.val a.val ||
+          (Nat.ble 32 (W_k1_22 (fun x => x == a || x == b) +
+            (if hasFullWeightTypeA_k1_22 (fun x => x == a || x == b) then 12 else 0)) &&
+           Nat.ble 32 (W_k1_22 (fun x => !(x == a || x == b)) +
+            (if hasFullWeightTypeA_k1_22 (fun x => !(x == a || x == b)) then 12 else 0))))) = true := by
+      decide
+    have h2_ok : ∀ a b : Fin 16, a ≠ b →
+        32 ≤ W_k1_22 (fun x => x == a || x == b) + (if hasFullWeightTypeA_k1_22 (fun x => x == a || x == b) then 12 else 0) ∧
+        32 ≤ W_k1_22 (fun x => !(x == a || x == b)) + (if hasFullWeightTypeA_k1_22 (fun x => !(x == a || x == b)) then 12 else 0) := by
+      intro a b hab
+      rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hab) with hlt | hgt
+      · have ha := List.all_eq_true.mp h2_bool a (List.mem_finRange a)
+        have hb := List.all_eq_true.mp ha b (List.mem_finRange b)
+        simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.ble_eq] at hb
+        rcases hb with hge | hok
+        · omega
+        · exact hok
+      · have ha := List.all_eq_true.mp h2_bool b (List.mem_finRange b)
+        have hb := List.all_eq_true.mp ha a (List.mem_finRange a)
+        simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.ble_eq] at hb
+        have heq1 : (fun x : Fin 16 => x == a || x == b) = (fun x => x == b || x == a) := by
+          ext x; exact Bool.or_comm _ _
+        have heq2 : (fun x : Fin 16 => !(x == a || x == b)) = (fun x => !(x == b || x == a)) := by
+          ext x; rw [Bool.or_comm]
+        rw [heq1, heq2]
+        rcases hb with hge | hok
+        · omega
+        · exact hok
+    have hcases : popQ4 g = 1 ∨ popQ4 g = 15 ∨ popQ4 g = 2 ∨ popQ4 g = 14 := by omega
+    rcases hcases with h1 | h15 | h2 | h14
+    · have hc1 : (Finset.univ.filter (fun v : Fin 16 => g v = true)).card = 1 := by omega
+      obtain ⟨u, hu⟩ := Finset.card_eq_one.mp hc1
+      have hfun : g = fun x => x == u := by
+        ext x
+        have hx : x ∈ Finset.univ.filter (fun v : Fin 16 => g v = true) ↔ x = u := by
+          rw [hu, Finset.mem_singleton]
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+        by_cases hxu : x = u
+        · rw [hx.mpr hxu]; simp [hxu]
+        · cases hgx : g x
+          · simp [hxu]
+          · exact absurd (hx.mp hgx) hxu
+      rw [hfun]; exact (h1_ok u).1
+    · have hc1 : (Finset.univ.filter (fun v : Fin 16 => g v = false)).card = 1 := by omega
+      obtain ⟨u, hu⟩ := Finset.card_eq_one.mp hc1
+      have hfun : g = fun x => !(x == u) := by
+        ext x
+        have hx : x ∈ Finset.univ.filter (fun v : Fin 16 => g v = false) ↔ x = u := by
+          rw [hu, Finset.mem_singleton]
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+        by_cases hxu : x = u
+        · rw [hx.mpr hxu]; simp [hxu]
+        · cases hgx : g x
+          · exact absurd (hx.mp hgx) hxu
+          · simp [hxu]
+      rw [hfun]; exact (h1_ok u).2
+    · have hc2 : (Finset.univ.filter (fun v : Fin 16 => g v = true)).card = 2 := by omega
+      obtain ⟨u, v, huv, hset⟩ := Finset.card_eq_two.mp hc2
+      have hfun : g = fun x => x == u || x == v := by
+        ext x
+        have hx : x ∈ Finset.univ.filter (fun w : Fin 16 => g w = true) ↔ x = u ∨ x = v := by
+          rw [hset]; simp
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+        by_cases hxv : x = u ∨ x = v
+        · rw [hx.mpr hxv]; rcases hxv with rfl | rfl <;> simp
+        · cases hgx : g x
+          · have h' := not_or.mp hxv; simp [h'.1, h'.2]
+          · exact absurd (hx.mp hgx) hxv
+      rw [hfun]; exact (h2_ok u v huv).1
+    · have hc2 : (Finset.univ.filter (fun v : Fin 16 => g v = false)).card = 2 := by omega
+      obtain ⟨u, v, huv, hset⟩ := Finset.card_eq_two.mp hc2
+      have hfun : g = fun x => !(x == u || x == v) := by
+        ext x
+        have hx : x ∈ Finset.univ.filter (fun w : Fin 16 => g w = false) ↔ x = u ∨ x = v := by
+          rw [hset]; simp
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+        by_cases hxv : x = u ∨ x = v
+        · rw [hx.mpr hxv]; rcases hxv with rfl | rfl <;> simp
+        · cases hgx : g x
+          · exact absurd (hx.mp hgx) hxv
+          · have h' := not_or.mp hxv; simp [h'.1, h'.2]
+      rw [hfun]; exact (h2_ok u v huv).2
 
 end NashM5

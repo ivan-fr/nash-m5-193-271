@@ -19,8 +19,10 @@ jobs:
         run: pip install numpy
       - name: Exact rational Krawczyk certification of 193 <= mu_5
         run: python3 verify_193_exact.py
-      - name: Exact integer verification of mu_5 <= 271 and all-m Vandermonde lift
+      - name: Exact integer verification of mu_5 <= 271 and all-m Vandermonde lift (NumPy)
         run: python3 verify_upper_bound_271.py
+      - name: Independent pure-stdlib verification of mu_5 <= 271 and all-m lift (zero NumPy)
+        run: python3 verify_upper_bound_271_independent.py
 
   lean4-formal-verification:
     runs-on: ubuntu-latest
@@ -42,7 +44,7 @@ jobs:
         run: |
           lake exe cache get
           lake build NashM5 | tee /tmp/lean_build.log
-      - name: Strict axiom audit (20 theorems, standard axioms only)
+      - name: Strict axiom audit (26 theorems, standard axioms only)
         working-directory: lean
         run: |
           lake env lean NashM5.lean 2>&1 | tee /tmp/axioms.log
@@ -57,9 +59,11 @@ jobs:
               "NashM5.q3_typeA_typeB_counts",
               "NashM5.sMinQ3_le_slack",
               "NashM5.q3_universal_charge_and_mod4",
+              "NashM5.mu3_le_nine",
               "NashM5.typeB_missing_negative_squares",
               "NashM5.typeA_valid_slack",
               "NashM5.typeA_all_six_double_typeB_ge_12",
+              "NashM5.typeA_all_six_single_typeB_ge_6",
               "NashM5.q5_defect_identity",
               "NashM5.defect_ge_31_imp_mu5_le_271",
               "NashM5.case_k2_03_vertex_excess_pair",
@@ -67,6 +71,10 @@ jobs:
               "NashM5.W2_univ_dichotomy",
               "NashM5.case_k5_defect_ge_31",
               "NashM5.case_k0_vertex_excess_05_14",
+              "NashM5.case_k1_04_vertex_excess",
+              "NashM5.case_k1_13_defect_ge_31",
+              "NashM5.case_k1_22_defect_ge_31",
+              "NashM5.em_nonneg",
               "NashM5.vandermonde_defect_lift",
               "NashM5.vandermonde_delta_even",
               "NashM5.vandermonde_delta_odd",
