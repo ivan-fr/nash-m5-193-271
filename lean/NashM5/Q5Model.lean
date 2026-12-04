@@ -115,11 +115,12 @@ lemma Bits16.toRaw_toRaw (g : Bits16) : g.toRaw.toRaw = g := by
   rcases g with ⟨⟨a0,b0,c0,d0⟩, ⟨a1,b1,c1,d1⟩, ⟨a2,b2,c2,d2⟩, ⟨a3,b3,c3,d3⟩⟩
   simp [Bits16.toRaw, N4.xorPar]
 
-def Bits16.get (g : Bits16) : Fin 16 → Bool
-  | ⟨0, _⟩  => g.q0.a | ⟨1, _⟩  => g.q0.b | ⟨2, _⟩  => g.q0.c | ⟨3, _⟩  => g.q0.d
-  | ⟨4, _⟩  => g.q1.a | ⟨5, _⟩  => g.q1.b | ⟨6, _⟩  => g.q1.c | ⟨7, _⟩  => g.q1.d
-  | ⟨8, _⟩  => g.q2.a | ⟨9, _⟩  => g.q2.b | ⟨10, _⟩ => g.q2.c | ⟨11, _⟩ => g.q2.d
-  | ⟨12, _⟩ => g.q3.a | ⟨13, _⟩ => g.q3.b | ⟨14, _⟩ => g.q3.c | _ => g.q3.d
+def Bits16.get (g : Bits16) (i : Fin 16) : Bool :=
+  match i.val with
+  | 0  => g.q0.a | 1  => g.q0.b | 2  => g.q0.c | 3  => g.q0.d
+  | 4  => g.q1.a | 5  => g.q1.b | 6  => g.q1.c | 7  => g.q1.d
+  | 8  => g.q2.a | 9  => g.q2.b | 10 => g.q2.c | 11 => g.q2.d
+  | 12 => g.q3.a | 13 => g.q3.b | 14 => g.q3.c | _  => g.q3.d
 
 def Bits16.ofFn (f : Fin 16 → Bool) : Bits16 :=
   ⟨⟨f 0, f 1, f 2, f 3⟩, ⟨f 4, f 5, f 6, f 7⟩, ⟨f 8, f 9, f 10, f 11⟩, ⟨f 12, f 13, f 14, f 15⟩⟩
@@ -137,7 +138,7 @@ lemma Bits16.ofFn_get (g : Bits16) : Bits16.ofFn g.get = g := by
   popN4 g.q0 + popN4 g.q1 + popN4 g.q2 + popN4 g.q3
 
 lemma pop16_eq_popQ4 (g : Bits16) : pop16 g = popQ4 g.get := by
-  unfold pop16 popN4 popQ4 Bits16.get; dsimp only; ring
+  unfold pop16 popN4 popQ4 Bits16.get; ring
 
 lemma popN4_le_four (n : N4) : popN4 n ≤ 4 := by
   rcases n with ⟨a, b, c, d⟩; cases a <;> cases b <;> cases c <;> cases d <;> decide
@@ -900,32 +901,30 @@ def totalE5_5 (g0 g1 g2 g3 g4 : Bits16) : ℕ :=
 
 lemma sum_fin5 {α : Type*} [AddCommMonoid α] (f : Fin 5 → α) :
     (∑ i : Fin 5, f i) = f ⟨0, by decide⟩ + f ⟨1, by decide⟩ + f ⟨2, by decide⟩ + f ⟨3, by decide⟩ + f ⟨4, by decide⟩ := by
-  have h : (Finset.univ : Finset (Fin 5)) = ([⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩] : List (Fin 5)).toFinset := by
-    ext x; fin_cases x <;> simp
-  rw [h, List.sum_toFinset _ (by decide)]
+  have h1 : (Finset.univ : Finset (Fin 5)) = (List.finRange 5).toFinset := by ext x; simp
+  rw [h1, List.sum_toFinset _ (List.nodup_finRange 5)]
+  rw [show List.finRange 5 = [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩] from rfl]
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, ← add_assoc]
 
 lemma sum_fin32 {α : Type*} [AddCommMonoid α] (f : Fin 32 → α) :
     (∑ i : Fin 32, f i) = f ⟨0, by decide⟩ + f ⟨1, by decide⟩ + f ⟨2, by decide⟩ + f ⟨3, by decide⟩ + f ⟨4, by decide⟩ + f ⟨5, by decide⟩ + f ⟨6, by decide⟩ + f ⟨7, by decide⟩ + f ⟨8, by decide⟩ + f ⟨9, by decide⟩ + f ⟨10, by decide⟩ + f ⟨11, by decide⟩ + f ⟨12, by decide⟩ + f ⟨13, by decide⟩ + f ⟨14, by decide⟩ + f ⟨15, by decide⟩ + f ⟨16, by decide⟩ + f ⟨17, by decide⟩ + f ⟨18, by decide⟩ + f ⟨19, by decide⟩ + f ⟨20, by decide⟩ + f ⟨21, by decide⟩ + f ⟨22, by decide⟩ + f ⟨23, by decide⟩ + f ⟨24, by decide⟩ + f ⟨25, by decide⟩ + f ⟨26, by decide⟩ + f ⟨27, by decide⟩ + f ⟨28, by decide⟩ + f ⟨29, by decide⟩ + f ⟨30, by decide⟩ + f ⟨31, by decide⟩ := by
-  have h : (Finset.univ : Finset (Fin 32)) = ([⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩, ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩, ⟨12, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨15, by decide⟩, ⟨16, by decide⟩, ⟨17, by decide⟩, ⟨18, by decide⟩, ⟨19, by decide⟩, ⟨20, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, ⟨23, by decide⟩, ⟨24, by decide⟩, ⟨25, by decide⟩, ⟨26, by decide⟩, ⟨27, by decide⟩, ⟨28, by decide⟩, ⟨29, by decide⟩, ⟨30, by decide⟩, ⟨31, by decide⟩] : List (Fin 32)).toFinset := by
-    ext x; fin_cases x <;> simp
-  rw [h, List.sum_toFinset _ (by decide)]
+  have h1 : (Finset.univ : Finset (Fin 32)) = (List.finRange 32).toFinset := by ext x; simp
+  rw [h1, List.sum_toFinset _ (List.nodup_finRange 32)]
+  rw [show List.finRange 32 = [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩, ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩, ⟨12, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨15, by decide⟩, ⟨16, by decide⟩, ⟨17, by decide⟩, ⟨18, by decide⟩, ⟨19, by decide⟩, ⟨20, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, ⟨23, by decide⟩, ⟨24, by decide⟩, ⟨25, by decide⟩, ⟨26, by decide⟩, ⟨27, by decide⟩, ⟨28, by decide⟩, ⟨29, by decide⟩, ⟨30, by decide⟩, ⟨31, by decide⟩] from rfl]
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, ← add_assoc]
 
 lemma sum_fin40 {α : Type*} [AddCommMonoid α] (f : Fin 40 → α) :
     (∑ i : Fin 40, f i) = f ⟨0, by decide⟩ + f ⟨1, by decide⟩ + f ⟨2, by decide⟩ + f ⟨3, by decide⟩ + f ⟨4, by decide⟩ + f ⟨5, by decide⟩ + f ⟨6, by decide⟩ + f ⟨7, by decide⟩ + f ⟨8, by decide⟩ + f ⟨9, by decide⟩ + f ⟨10, by decide⟩ + f ⟨11, by decide⟩ + f ⟨12, by decide⟩ + f ⟨13, by decide⟩ + f ⟨14, by decide⟩ + f ⟨15, by decide⟩ + f ⟨16, by decide⟩ + f ⟨17, by decide⟩ + f ⟨18, by decide⟩ + f ⟨19, by decide⟩ + f ⟨20, by decide⟩ + f ⟨21, by decide⟩ + f ⟨22, by decide⟩ + f ⟨23, by decide⟩ + f ⟨24, by decide⟩ + f ⟨25, by decide⟩ + f ⟨26, by decide⟩ + f ⟨27, by decide⟩ + f ⟨28, by decide⟩ + f ⟨29, by decide⟩ + f ⟨30, by decide⟩ + f ⟨31, by decide⟩ + f ⟨32, by decide⟩ + f ⟨33, by decide⟩ + f ⟨34, by decide⟩ + f ⟨35, by decide⟩ + f ⟨36, by decide⟩ + f ⟨37, by decide⟩ + f ⟨38, by decide⟩ + f ⟨39, by decide⟩ := by
-  have h : (Finset.univ : Finset (Fin 40)) = ([⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩, ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩, ⟨12, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨15, by decide⟩, ⟨16, by decide⟩, ⟨17, by decide⟩, ⟨18, by decide⟩, ⟨19, by decide⟩, ⟨20, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, ⟨23, by decide⟩, ⟨24, by decide⟩, ⟨25, by decide⟩, ⟨26, by decide⟩, ⟨27, by decide⟩, ⟨28, by decide⟩, ⟨29, by decide⟩, ⟨30, by decide⟩, ⟨31, by decide⟩, ⟨32, by decide⟩, ⟨33, by decide⟩, ⟨34, by decide⟩, ⟨35, by decide⟩, ⟨36, by decide⟩, ⟨37, by decide⟩, ⟨38, by decide⟩, ⟨39, by decide⟩] : List (Fin 40)).toFinset := by
-    ext x; fin_cases x <;> simp
-  rw [h, List.sum_toFinset _ (by decide)]
+  have h1 : (Finset.univ : Finset (Fin 40)) = (List.finRange 40).toFinset := by ext x; simp
+  rw [h1, List.sum_toFinset _ (List.nodup_finRange 40)]
+  rw [show List.finRange 40 = [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩, ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩, ⟨12, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨15, by decide⟩, ⟨16, by decide⟩, ⟨17, by decide⟩, ⟨18, by decide⟩, ⟨19, by decide⟩, ⟨20, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, ⟨23, by decide⟩, ⟨24, by decide⟩, ⟨25, by decide⟩, ⟨26, by decide⟩, ⟨27, by decide⟩, ⟨28, by decide⟩, ⟨29, by decide⟩, ⟨30, by decide⟩, ⟨31, by decide⟩, ⟨32, by decide⟩, ⟨33, by decide⟩, ⟨34, by decide⟩, ⟨35, by decide⟩, ⟨36, by decide⟩, ⟨37, by decide⟩, ⟨38, by decide⟩, ⟨39, by decide⟩] from rfl]
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, ← add_assoc]
 
 lemma totalE5_5_eq (G : Fin 5 → Bits16) :
     totalE5_5 (G 0) (G 1) (G 2) (G 3) (G 4) = totalE5 G := by
   unfold totalE5 totalE5_5
   rw [sum_fin32]
-  unfold vertexDeg
-  dsimp only
-  ring
+  rfl
 
 private lemma pair_bool_sum_16_nat (r : Bits16) :
     ((if !r.q0.a then 1 else 0) + (if r.q0.a then 1 else 0)) +
@@ -948,6 +947,7 @@ private lemma pair_bool_sum_16_nat (r : Bits16) :
     intro b; cases b <;> decide
   simp only [hpair]
 
+set_option maxHeartbeats 800000 in
 theorem sum_vertexDeg_eq_80 (G : Fin 5 → Bits16) :
     (∑ v : Fin 32, (vertexDeg G v : ℤ)) = 80 := by
   suffices hN : (∑ v : Fin 32, vertexDeg G v) = 80 by exact_mod_cast hN
@@ -2076,8 +2076,7 @@ theorem faceSMin_le_sF (G : Fin 5 → Bits16) (has2M : Fin 80 → Bool) (n3F sF 
   have hsub := sMinQ3_le_slack patVal p_sub n_sub c3_sub iota3_sub
     (by unfold sqCountsQ3; dsimp; rw [← hsc_eq]; exact hp_sub)
     (by unfold sqCountsQ3; dsimp; rw [← hsc_eq]; exact hn_sub)
-    hc3 (by dsimp; rw [← hhf_eq]; exact hidx)
-  dsimp at hsub
+    hc3 (by rw [← hhf_eq]; exact hidx)
   rw [← hhf_eq] at hsub
   omega
 
@@ -2318,9 +2317,8 @@ lemma typeA_face_coupling_ge (G : Fin 5 → Bits16) (has2M : Fin 80 → Bool) (n
     have : ∀ j : Fin 6, (if has2M (faceSq F j) = true then 1 else 0) + (if (!has2M (faceSq F j)) = true then 1 else 0) = 1 := by
       intro j; cases has2M (faceSq F j) <;> decide
     simp [this]
-  have hneg_le6 : faceNegN2 G has2M F ≤ 6 := by omega
   have hA_sl := typeA_valid_slack (faceNegN2 G has2M F) (n3F F) n_sub c3_sub iota3_sub
-    hneg_le6 hn h3 hc3 (by omega)
+    (by omega) hn h3 hc3 (by omega)
   -- Extract Fin 3 indices for the 6 weights `sqTypeBWeight G F j ∈ {0, 2, 4}`
   have hw_idx : ∀ j : Fin 6, ∃ i : Fin 3, sqTypeBWeight G F j = 2 * i.val := by
     intro j; unfold sqTypeBWeight
@@ -2442,9 +2440,9 @@ theorem parallel_triple_coupling_le_sum_slack
           (if B = n2 then (if faceIsTypeB G n2 = true then 2 else 0) else 0) := by
         intro B
         by_cases hB1 : B = n1
-        · subst hB1; simp [hne12.symm, beq_iff_eq]
+        · subst hB1; cases faceIsTypeB G n1 <;> simp [hne12.symm, beq_iff_eq]
         · by_cases hB2 : B = n2
-          · subst hB2; simp [hne12, beq_iff_eq]
+          · subst hB2; cases faceIsTypeB G n2 <;> simp [hne12, beq_iff_eq]
           · simp [hB1, hB2, Ne.symm hB1, Ne.symm hB2, beq_iff_eq]
       simp only [hrew, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
     · simp only [Bool.not_eq_true] at hcond
@@ -2514,7 +2512,10 @@ theorem parallel_triple_coupling_le_sum_slack
             · rw [← Fintype.sum_prod_type']
               have hzero : ∀ p : Fin 4 × Fin 6,
                   (if faceSq (tripleFace T p.1) p.2 = faceSq B jB then isMissNeg jB else 0) = 0 := by
-                intro p; split_ifs with h'; exact absurd ⟨p, h'⟩ hex
+                intro p
+                by_cases h' : faceSq (tripleFace T p.1) p.2 = faceSq B jB
+                · exact absurd ⟨p, h'⟩ hex
+                · simp [h']
               simp [hzero]
     -- Now show `∑ jB : Fin 6, isMissNeg jB ≤ sF B` using `typeB_missing_negative_squares`!
     set mB : ℕ := ∑ jB : Fin 6, if !has2M (faceSq B jB) && (faceSqLocalCode G B jB == 16) then 1 else 0
@@ -2592,9 +2593,9 @@ theorem parallel_triple_coupling_le_sum_slack
           simp only [hT, true_and, huniq, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, ← hFeq]
         · simp only [hT, false_and, ↓reduceIte]
           symm; apply Finset.sum_eq_zero; intro fm _
-          split_ifs with h'
+          by_cases h' : F = tripleFace T fm
           · exfalso; apply hT; have := congrArg Fin.val h'; simp [tripleFace] at this; omega
-          · rfl
+          · simp [h']
       simp only [hrew]
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl; intro fm _
@@ -2709,6 +2710,9 @@ lemma toRaw_flipBit0_neg (g : Bits16) : (flipBit0 g).neg.toRaw = flipBit0 g.toRa
   rcases g with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩
   simp [flipBit0, Bits16.neg, Bits16.toRaw, N4.neg, N4.xorPar]
 
+lemma toRaw_flipBit0_neg' (g : Bits16) : (flipBit0 g).toRaw.neg = flipBit0 g.toRaw := by
+  rw [← toRaw_neg, toRaw_flipBit0_neg]
+
 lemma toRaw_swapOpp01 (g : Bits16) : (swapOpp01 g).toRaw = swapOpp01 g.toRaw := by
   rcases g with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩
   simp [swapOpp01, Bits16.toRaw, N4.xorPar]
@@ -2756,8 +2760,9 @@ private lemma faceCouplingBonus_of_check (G G' : Fin 5 → Bits16) (fmap : Fin 4
     have hm := List.all_eq_true.mp hF.1 j (List.mem_finRange j)
     unfold matchNb at hm
     unfold sqTypeBWeight
-    rcases sqNeighbors F j with ⟨n1, n2⟩
-    rcases sqNeighbors (fmap F) (sqPermOf fmap F j) with ⟨m1, m2⟩
+    rcases hnb1 : sqNeighbors F j with ⟨n1, n2⟩
+    rcases hnb2 : sqNeighbors (fmap F) (sqPermOf fmap F j) with ⟨m1, m2⟩
+    rw [hnb1, hnb2] at hm
     dsimp only at hm ⊢
     simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at hm
     rcases hm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -2912,54 +2917,55 @@ private lemma tmap_b5Flip0_bij : Function.Bijective tmap_b5Flip0 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
 private lemma vmap_b5Flip0_bij : Function.Bijective vmap_b5Flip0 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
+set_option maxHeartbeats 1200000 in
 private lemma face_b5Flip0_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceSMin (b5Flip0 G) (fmap_b5Flip0 F) = faceSMin G F ∧
     faceIsTypeA (b5Flip0 G) (fmap_b5Flip0 F) = faceIsTypeA G F ∧
     faceIsTypeB (b5Flip0 G) (fmap_b5Flip0 F) = faceIsTypeB G F := by
   fin_cases F
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_flip0_sMin .. | exact q3_flip0_isTypeA .. | exact q3_flip0_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
 private lemma vdeg_b5Flip0_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Flip0 G) (vmap_b5Flip0 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Flip0, b5Flip0, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; omega)
 private lemma checkFmapNb_b5Flip0 : checkFmapNb fmap_b5Flip0 = true := by decide
 private lemma faceBonus_b5Flip0_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Flip0 G) (fmap_b5Flip0 F) = faceCouplingBonus G F :=
@@ -2971,10 +2977,10 @@ private lemma tripleBonus_b5Flip0_inv (G : Fin 5 → Bits16) (T : Fin 10) :
   tripleCouplingBonus_of_check G (b5Flip0 G) fmap_b5Flip0 tmap_b5Flip0 checkTmap_b5Flip0 (faceBonus_b5Flip0_inv G) T
 theorem totalSMin_b5Flip0 (G : Fin 5 → Bits16) : totalSMin (b5Flip0 G) = totalSMin G := by
   unfold totalSMin
-  exact (Fintype.sum_bijective fmap_b5Flip0 fmap_b5Flip0_bij _ _ (fun F => (face_b5Flip0_inv G F).1)).symm
+  exact (Fintype.sum_bijective fmap_b5Flip0 fmap_b5Flip0_bij _ _ (fun F => (face_b5Flip0_inv G F).1.symm)).symm
 theorem totalE5_b5Flip0 (G : Fin 5 → Bits16) : totalE5 (b5Flip0 G) = totalE5 G := by
   unfold totalE5
-  exact (Fintype.sum_bijective vmap_b5Flip0 vmap_b5Flip0_bij _ _ (fun v => congrArg e5 (vdeg_b5Flip0_inv G v))).symm
+  exact (Fintype.sum_bijective vmap_b5Flip0 vmap_b5Flip0_bij _ _ (fun v => (congrArg e5 (vdeg_b5Flip0_inv G v)).symm)).symm
 theorem maxCouplingBonus_b5Flip0 (G : Fin 5 → Bits16) : maxCouplingBonus (b5Flip0 G) = maxCouplingBonus G := by
   apply le_antisymm
   · rcases exists_triple_eq_maxCouplingBonus (b5Flip0 G) with ⟨T', hT'⟩
@@ -3078,54 +3084,55 @@ private lemma tmap_b5Swap01_bij : Function.Bijective tmap_b5Swap01 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
 private lemma vmap_b5Swap01_bij : Function.Bijective vmap_b5Swap01 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
+set_option maxHeartbeats 1200000 in
 private lemma face_b5Swap01_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceSMin (b5Swap01 G) (fmap_b5Swap01 F) = faceSMin G F ∧
     faceIsTypeA (b5Swap01 G) (fmap_b5Swap01 F) = faceIsTypeA G F ∧
     faceIsTypeB (b5Swap01 G) (fmap_b5Swap01 F) = faceIsTypeB G F := by
   fin_cases F
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
 private lemma vdeg_b5Swap01_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap01 G) (vmap_b5Swap01 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap01, b5Swap01, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; omega)
 private lemma checkFmapNb_b5Swap01 : checkFmapNb fmap_b5Swap01 = true := by decide
 private lemma faceBonus_b5Swap01_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap01 G) (fmap_b5Swap01 F) = faceCouplingBonus G F :=
@@ -3137,10 +3144,10 @@ private lemma tripleBonus_b5Swap01_inv (G : Fin 5 → Bits16) (T : Fin 10) :
   tripleCouplingBonus_of_check G (b5Swap01 G) fmap_b5Swap01 tmap_b5Swap01 checkTmap_b5Swap01 (faceBonus_b5Swap01_inv G) T
 theorem totalSMin_b5Swap01 (G : Fin 5 → Bits16) : totalSMin (b5Swap01 G) = totalSMin G := by
   unfold totalSMin
-  exact (Fintype.sum_bijective fmap_b5Swap01 fmap_b5Swap01_bij _ _ (fun F => (face_b5Swap01_inv G F).1)).symm
+  exact (Fintype.sum_bijective fmap_b5Swap01 fmap_b5Swap01_bij _ _ (fun F => (face_b5Swap01_inv G F).1.symm)).symm
 theorem totalE5_b5Swap01 (G : Fin 5 → Bits16) : totalE5 (b5Swap01 G) = totalE5 G := by
   unfold totalE5
-  exact (Fintype.sum_bijective vmap_b5Swap01 vmap_b5Swap01_bij _ _ (fun v => congrArg e5 (vdeg_b5Swap01_inv G v))).symm
+  exact (Fintype.sum_bijective vmap_b5Swap01 vmap_b5Swap01_bij _ _ (fun v => (congrArg e5 (vdeg_b5Swap01_inv G v)).symm)).symm
 theorem maxCouplingBonus_b5Swap01 (G : Fin 5 → Bits16) : maxCouplingBonus (b5Swap01 G) = maxCouplingBonus G := by
   apply le_antisymm
   · rcases exists_triple_eq_maxCouplingBonus (b5Swap01 G) with ⟨T', hT'⟩
@@ -3244,54 +3251,55 @@ private lemma tmap_b5Swap12_bij : Function.Bijective tmap_b5Swap12 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
 private lemma vmap_b5Swap12_bij : Function.Bijective vmap_b5Swap12 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
+set_option maxHeartbeats 1200000 in
 private lemma face_b5Swap12_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceSMin (b5Swap12 G) (fmap_b5Swap12 F) = faceSMin G F ∧
     faceIsTypeA (b5Swap12 G) (fmap_b5Swap12 F) = faceIsTypeA G F ∧
     faceIsTypeB (b5Swap12 G) (fmap_b5Swap12 F) = faceIsTypeB G F := by
   fin_cases F
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
 private lemma vdeg_b5Swap12_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap12 G) (vmap_b5Swap12 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap12, b5Swap12, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; omega)
 private lemma checkFmapNb_b5Swap12 : checkFmapNb fmap_b5Swap12 = true := by decide
 private lemma faceBonus_b5Swap12_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap12 G) (fmap_b5Swap12 F) = faceCouplingBonus G F :=
@@ -3303,10 +3311,10 @@ private lemma tripleBonus_b5Swap12_inv (G : Fin 5 → Bits16) (T : Fin 10) :
   tripleCouplingBonus_of_check G (b5Swap12 G) fmap_b5Swap12 tmap_b5Swap12 checkTmap_b5Swap12 (faceBonus_b5Swap12_inv G) T
 theorem totalSMin_b5Swap12 (G : Fin 5 → Bits16) : totalSMin (b5Swap12 G) = totalSMin G := by
   unfold totalSMin
-  exact (Fintype.sum_bijective fmap_b5Swap12 fmap_b5Swap12_bij _ _ (fun F => (face_b5Swap12_inv G F).1)).symm
+  exact (Fintype.sum_bijective fmap_b5Swap12 fmap_b5Swap12_bij _ _ (fun F => (face_b5Swap12_inv G F).1.symm)).symm
 theorem totalE5_b5Swap12 (G : Fin 5 → Bits16) : totalE5 (b5Swap12 G) = totalE5 G := by
   unfold totalE5
-  exact (Fintype.sum_bijective vmap_b5Swap12 vmap_b5Swap12_bij _ _ (fun v => congrArg e5 (vdeg_b5Swap12_inv G v))).symm
+  exact (Fintype.sum_bijective vmap_b5Swap12 vmap_b5Swap12_bij _ _ (fun v => (congrArg e5 (vdeg_b5Swap12_inv G v)).symm)).symm
 theorem maxCouplingBonus_b5Swap12 (G : Fin 5 → Bits16) : maxCouplingBonus (b5Swap12 G) = maxCouplingBonus G := by
   apply le_antisymm
   · rcases exists_triple_eq_maxCouplingBonus (b5Swap12 G) with ⟨T', hT'⟩
@@ -3410,54 +3418,55 @@ private lemma tmap_b5Swap23_bij : Function.Bijective tmap_b5Swap23 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
 private lemma vmap_b5Swap23_bij : Function.Bijective vmap_b5Swap23 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
+set_option maxHeartbeats 1200000 in
 private lemma face_b5Swap23_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceSMin (b5Swap23 G) (fmap_b5Swap23 F) = faceSMin G F ∧
     faceIsTypeA (b5Swap23 G) (fmap_b5Swap23 F) = faceIsTypeA G F ∧
     faceIsTypeB (b5Swap23 G) (fmap_b5Swap23 F) = faceIsTypeB G F := by
   fin_cases F
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap01_sMin .. | exact q3_swap01_isTypeA .. | exact q3_swap01_isTypeB ..)
 private lemma vdeg_b5Swap23_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap23 G) (vmap_b5Swap23 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap23, b5Swap23, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; omega)
 private lemma checkFmapNb_b5Swap23 : checkFmapNb fmap_b5Swap23 = true := by decide
 private lemma faceBonus_b5Swap23_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap23 G) (fmap_b5Swap23 F) = faceCouplingBonus G F :=
@@ -3469,10 +3478,10 @@ private lemma tripleBonus_b5Swap23_inv (G : Fin 5 → Bits16) (T : Fin 10) :
   tripleCouplingBonus_of_check G (b5Swap23 G) fmap_b5Swap23 tmap_b5Swap23 checkTmap_b5Swap23 (faceBonus_b5Swap23_inv G) T
 theorem totalSMin_b5Swap23 (G : Fin 5 → Bits16) : totalSMin (b5Swap23 G) = totalSMin G := by
   unfold totalSMin
-  exact (Fintype.sum_bijective fmap_b5Swap23 fmap_b5Swap23_bij _ _ (fun F => (face_b5Swap23_inv G F).1)).symm
+  exact (Fintype.sum_bijective fmap_b5Swap23 fmap_b5Swap23_bij _ _ (fun F => (face_b5Swap23_inv G F).1.symm)).symm
 theorem totalE5_b5Swap23 (G : Fin 5 → Bits16) : totalE5 (b5Swap23 G) = totalE5 G := by
   unfold totalE5
-  exact (Fintype.sum_bijective vmap_b5Swap23 vmap_b5Swap23_bij _ _ (fun v => congrArg e5 (vdeg_b5Swap23_inv G v))).symm
+  exact (Fintype.sum_bijective vmap_b5Swap23 vmap_b5Swap23_bij _ _ (fun v => (congrArg e5 (vdeg_b5Swap23_inv G v)).symm)).symm
 theorem maxCouplingBonus_b5Swap23 (G : Fin 5 → Bits16) : maxCouplingBonus (b5Swap23 G) = maxCouplingBonus G := by
   apply le_antisymm
   · rcases exists_triple_eq_maxCouplingBonus (b5Swap23 G) with ⟨T', hT'⟩
@@ -3576,54 +3585,55 @@ private lemma tmap_b5Swap34_bij : Function.Bijective tmap_b5Swap34 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
 private lemma vmap_b5Swap34_bij : Function.Bijective vmap_b5Swap34 :=
   Function.Involutive.bijective (by intro x; fin_cases x <;> rfl)
+set_option maxHeartbeats 1200000 in
 private lemma face_b5Swap34_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceSMin (b5Swap34 G) (fmap_b5Swap34 F) = faceSMin G F ∧
     faceIsTypeA (b5Swap34 G) (fmap_b5Swap34 F) = faceIsTypeA G F ∧
     faceIsTypeB (b5Swap34 G) (fmap_b5Swap34 F) = faceIsTypeB G F := by
   fin_cases F
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
-  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23])
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
+  · refine ⟨?_, ?_, ?_⟩ <;> (simp only [faceSMin, faceIsTypeA, faceIsTypeB, faceRawBits, fmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]; first | exact q3_swap12_sMin .. | exact q3_swap12_isTypeA .. | exact q3_swap12_isTypeB ..)
 private lemma vdeg_b5Swap34_inv (G : Fin 5 → Bits16) (v : Fin 32) :
     vertexDeg (b5Swap34 G) (vmap_b5Swap34 v) = vertexDeg G v := by
-  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; ring)
+  fin_cases v <;> (simp only [vertexDeg, vmap_b5Swap34, b5Swap34, toRaw_neg, toRaw_flipBit0_neg, toRaw_flipBit0_neg', toRaw_swapOpp01, toRaw_swapOpp12, toRaw_swapOpp23]; try simp only [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23, Bool.not_not]; omega)
 private lemma checkFmapNb_b5Swap34 : checkFmapNb fmap_b5Swap34 = true := by decide
 private lemma faceBonus_b5Swap34_inv (G : Fin 5 → Bits16) (F : Fin 40) :
     faceCouplingBonus (b5Swap34 G) (fmap_b5Swap34 F) = faceCouplingBonus G F :=
@@ -3635,10 +3645,10 @@ private lemma tripleBonus_b5Swap34_inv (G : Fin 5 → Bits16) (T : Fin 10) :
   tripleCouplingBonus_of_check G (b5Swap34 G) fmap_b5Swap34 tmap_b5Swap34 checkTmap_b5Swap34 (faceBonus_b5Swap34_inv G) T
 theorem totalSMin_b5Swap34 (G : Fin 5 → Bits16) : totalSMin (b5Swap34 G) = totalSMin G := by
   unfold totalSMin
-  exact (Fintype.sum_bijective fmap_b5Swap34 fmap_b5Swap34_bij _ _ (fun F => (face_b5Swap34_inv G F).1)).symm
+  exact (Fintype.sum_bijective fmap_b5Swap34 fmap_b5Swap34_bij _ _ (fun F => (face_b5Swap34_inv G F).1.symm)).symm
 theorem totalE5_b5Swap34 (G : Fin 5 → Bits16) : totalE5 (b5Swap34 G) = totalE5 G := by
   unfold totalE5
-  exact (Fintype.sum_bijective vmap_b5Swap34 vmap_b5Swap34_bij _ _ (fun v => congrArg e5 (vdeg_b5Swap34_inv G v))).symm
+  exact (Fintype.sum_bijective vmap_b5Swap34 vmap_b5Swap34_bij _ _ (fun v => (congrArg e5 (vdeg_b5Swap34_inv G v)).symm)).symm
 theorem maxCouplingBonus_b5Swap34 (G : Fin 5 → Bits16) : maxCouplingBonus (b5Swap34 G) = maxCouplingBonus G := by
   apply le_antisymm
   · rcases exists_triple_eq_maxCouplingBonus (b5Swap34 G) with ⟨T', hT'⟩
@@ -3714,7 +3724,11 @@ private lemma isConst16_of_invol (f : Bits16 → Bits16)
     · subst hgt; simp [h1]
     · have h1' : f g ≠ constFalse16 := fun h => hgf (((heq _).mp h).trans h0)
       have h2' : f g ≠ constTrue16 := fun h => hgt (((heq _).mp h).trans h1)
-      simp [hgf, hgt, h1', h2']
+      have a1 : (f g == constFalse16) = false := beq_false_of_ne h1'
+      have a2 : (f g == constTrue16) = false := beq_false_of_ne h2'
+      have b1 : (g == constFalse16) = false := beq_false_of_ne hgf
+      have b2 : (g == constTrue16) = false := beq_false_of_ne hgt
+      rw [a1, a2, b1, b2]
 
 lemma flipBit0_constTrue : flipBit0 constTrue16 = constTrue16 := rfl
 lemma flipBit0_constFalse : flipBit0 constFalse16 = constFalse16 := rfl
@@ -3754,7 +3768,11 @@ lemma isConst16_neg (g : Bits16) : isConst16 g.neg = isConst16 g := by
     · subst hgt; decide
     · have h1' : g.neg ≠ constFalse16 := fun h => hgt ((heq _).mp h)
       have h2' : g.neg ≠ constTrue16 := fun h => hgf ((heq _).mp h)
-      simp [hgf, hgt, h1', h2']
+      have a1 : (g.neg == constFalse16) = false := beq_false_of_ne h1'
+      have a2 : (g.neg == constTrue16) = false := beq_false_of_ne h2'
+      have b1 : (g == constFalse16) = false := beq_false_of_ne hgf
+      have b2 : (g == constTrue16) = false := beq_false_of_ne hgt
+      rw [a1, a2, b1, b2]
 
 def b5Flip1 (G : Fin 5 → Bits16) : Fin 5 → Bits16 := b5Swap01 (b5Flip0 (b5Swap01 G))
 def b5Flip2 (G : Fin 5 → Bits16) : Fin 5 → Bits16 := b5Swap12 (b5Flip1 (b5Swap12 G))
@@ -3775,53 +3793,107 @@ theorem totalCoupledDefect_flipPair03 (G : Fin 5 → Bits16) : totalCoupledDefec
 theorem totalCoupledDefect_flipPair04 (G : Fin 5 → Bits16) : totalCoupledDefect (flipPair04 G) = totalCoupledDefect G := by
   unfold flipPair04 b5Flip4 b5Flip3 b5Flip2 b5Flip1; simp only [totalCoupledDefect_b5Flip0, totalCoupledDefect_b5Swap01, totalCoupledDefect_b5Swap12, totalCoupledDefect_b5Swap23, totalCoupledDefect_b5Swap34]
 
+private lemma b5Flip1_apply (G : Fin 5 → Bits16) :
+    b5Flip1 G 0 = (flipBit0 (G 0)).neg ∧ b5Flip1 G 1 = (G 1).neg ∧
+    b5Flip1 G 2 = (flipBit1 (G 2)).neg ∧ b5Flip1 G 3 = (flipBit1 (G 3)).neg ∧
+    b5Flip1 G 4 = (flipBit1 (G 4)).neg := by
+  unfold b5Flip1 b5Flip0 b5Swap01
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rcases G 0 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0]
+  · rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg]
+  · rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1, swapOpp01]
+  · rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1, swapOpp01]
+  · rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1, swapOpp01]
+
+private lemma b5Flip2_apply (G : Fin 5 → Bits16) :
+    b5Flip2 G 0 = (flipBit1 (G 0)).neg ∧ b5Flip2 G 1 = (flipBit1 (G 1)).neg ∧
+    b5Flip2 G 2 = (G 2).neg ∧ b5Flip2 G 3 = (flipBit2 (G 3)).neg ∧
+    b5Flip2 G 4 = (flipBit2 (G 4)).neg := by
+  unfold b5Flip2
+  have h := b5Flip1_apply (b5Swap12 G)
+  unfold b5Swap12 at h ⊢
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [h.1]; rcases G 0 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1, swapOpp01]
+  · rw [h.2.2.1]; rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit1]
+  · rw [h.2.1]; rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg]
+  · rw [h.2.2.2.1]; rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit1, flipBit2, swapOpp12]
+  · rw [h.2.2.2.2]; rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit1, flipBit2, swapOpp12]
+
+private lemma b5Flip3_apply (G : Fin 5 → Bits16) :
+    b5Flip3 G 0 = (flipBit2 (G 0)).neg ∧ b5Flip3 G 1 = (flipBit2 (G 1)).neg ∧
+    b5Flip3 G 2 = (flipBit2 (G 2)).neg ∧ b5Flip3 G 3 = (G 3).neg ∧
+    b5Flip3 G 4 = (flipBit3 (G 4)).neg := by
+  unfold b5Flip3
+  have h := b5Flip2_apply (b5Swap23 G)
+  unfold b5Swap23 at h ⊢
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [h.1]; rcases G 0 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit1, flipBit2, swapOpp12]
+  · rw [h.2.1]; rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit1, flipBit2, swapOpp12]
+  · rw [h.2.2.2.1]; rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit2]
+  · rw [h.2.2.1]; rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg]
+  · rw [h.2.2.2.2]; rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit2, flipBit3, swapOpp23]
+
+private lemma b5Flip4_apply (G : Fin 5 → Bits16) :
+    b5Flip4 G 0 = (flipBit3 (G 0)).neg ∧ b5Flip4 G 1 = (flipBit3 (G 1)).neg ∧
+    b5Flip4 G 2 = (flipBit3 (G 2)).neg ∧ b5Flip4 G 3 = (flipBit3 (G 3)).neg ∧
+    b5Flip4 G 4 = (G 4).neg := by
+  unfold b5Flip4
+  have h := b5Flip3_apply (b5Swap34 G)
+  unfold b5Swap34 at h ⊢
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [h.1]; rcases G 0 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit2, flipBit3, swapOpp23]
+  · rw [h.2.1]; rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit2, flipBit3, swapOpp23]
+  · rw [h.2.2.1]; rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit2, flipBit3, swapOpp23]
+  · rw [h.2.2.2.2]; rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit3]
+  · rw [h.2.2.2.1]; rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg]
+
 lemma flipPair01_apply (G : Fin 5 → Bits16) :
     flipPair01 G 0 = flipBit0 (G 0) ∧ flipPair01 G 1 = flipBit0 (G 1) ∧
     flipPair01 G 2 = flipBit0 (flipBit1 (G 2)) ∧ flipPair01 G 3 = flipBit0 (flipBit1 (G 3)) ∧
     flipPair01 G 4 = flipBit0 (flipBit1 (G 4)) := by
-  unfold flipPair01 b5Flip1 b5Flip0 b5Swap01
+  unfold flipPair01 b5Flip0; have h := b5Flip1_apply G
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rcases G 0 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0]
-  · rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0]
-  · rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1, swapOpp01]
-  · rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1, swapOpp01]
-  · rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1, swapOpp01]
+  · rw [h.1, neg_neg_bits16]
+  · rw [h.2.1]; rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0]
+  · rw [h.2.2.1]; rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1]
+  · rw [h.2.2.2.1]; rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1]
+  · rw [h.2.2.2.2]; rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1]
 
 lemma flipPair02_apply (G : Fin 5 → Bits16) :
     flipPair02 G 0 = flipBit1 (G 0) ∧ flipPair02 G 1 = flipBit0 (flipBit1 (G 1)) ∧
     flipPair02 G 2 = flipBit0 (G 2) ∧ flipPair02 G 3 = flipBit0 (flipBit2 (G 3)) ∧
     flipPair02 G 4 = flipBit0 (flipBit2 (G 4)) := by
-  unfold flipPair02 b5Flip2 b5Flip1 b5Flip0 b5Swap01 b5Swap12
+  unfold flipPair02 b5Flip0; have h := b5Flip2_apply G
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rcases G 0 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1, swapOpp01]
-  · rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1, swapOpp01]
-  · rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, swapOpp01]
-  · rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit2, swapOpp01, swapOpp12]
-  · rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit2, swapOpp01, swapOpp12]
+  · rw [h.1, neg_neg_bits16]
+  · rw [h.2.1]; rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit1]
+  · rw [h.2.2.1]; rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0]
+  · rw [h.2.2.2.1]; rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit2]
+  · rw [h.2.2.2.2]; rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit2]
 
 lemma flipPair03_apply (G : Fin 5 → Bits16) :
     flipPair03 G 0 = flipBit2 (G 0) ∧ flipPair03 G 1 = flipBit0 (flipBit2 (G 1)) ∧
     flipPair03 G 2 = flipBit0 (flipBit2 (G 2)) ∧ flipPair03 G 3 = flipBit0 (G 3) ∧
     flipPair03 G 4 = flipBit0 (flipBit3 (G 4)) := by
-  unfold flipPair03 b5Flip3 b5Flip2 b5Flip1 b5Flip0 b5Swap01 b5Swap12 b5Swap23
+  unfold flipPair03 b5Flip0; have h := b5Flip3_apply G
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rcases G 0 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit2, swapOpp01, swapOpp12]
-  · rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit2, swapOpp01, swapOpp12]
-  · rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit2, swapOpp01, swapOpp12]
-  · rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12]
-  · rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit3, swapOpp01, swapOpp12, swapOpp23]
+  · rw [h.1, neg_neg_bits16]
+  · rw [h.2.1]; rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit2]
+  · rw [h.2.2.1]; rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit2]
+  · rw [h.2.2.2.1]; rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0]
+  · rw [h.2.2.2.2]; rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit3]
 
 lemma flipPair04_apply (G : Fin 5 → Bits16) :
     flipPair04 G 0 = flipBit3 (G 0) ∧ flipPair04 G 1 = flipBit0 (flipBit3 (G 1)) ∧
     flipPair04 G 2 = flipBit0 (flipBit3 (G 2)) ∧ flipPair04 G 3 = flipBit0 (flipBit3 (G 3)) ∧
     flipPair04 G 4 = flipBit0 (G 4) := by
-  unfold flipPair04 b5Flip4 b5Flip3 b5Flip2 b5Flip1 b5Flip0 b5Swap01 b5Swap12 b5Swap23 b5Swap34
+  unfold flipPair04 b5Flip0; have h := b5Flip4_apply G
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rcases G 0 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit3, swapOpp01, swapOpp12, swapOpp23]
-  · rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit3, swapOpp01, swapOpp12, swapOpp23]
-  · rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit3, swapOpp01, swapOpp12, swapOpp23]
-  · rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit3, swapOpp01, swapOpp12, swapOpp23]
-  · rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, swapOpp01, swapOpp12, swapOpp23]
+  · rw [h.1, neg_neg_bits16]
+  · rw [h.2.1]; rcases G 1 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit3]
+  · rw [h.2.2.1]; rcases G 2 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit3]
+  · rw [h.2.2.2.1]; rcases G 3 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0, flipBit3]
+  · rw [h.2.2.2.2]; rcases G 4 with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; simp [Bits16.neg, N4.neg, flipBit0]
 
 /-! ### 11. `mkG5`, `totalSMin5`, `applyZ2`, and Chunked Sorted Checks (`checkAllSortedIdx`) -/
 
@@ -3839,9 +3911,8 @@ lemma totalSMin5_eq (G : Fin 5 → Bits16) :
   unfold totalSMin5 totalSMin
   have h1 : ∀ f : Fin 40 → ℕ, ((List.finRange 40).map f).sum = ∑ F : Fin 40, f F := by
     intro f
-    have hnd : (List.finRange 40).Nodup := List.nodup_finRange 40
-    rw [← List.sum_toFinset f hnd]
-    congr 1; ext F; simp
+    have hset : (List.finRange 40).toFinset = (Finset.univ : Finset (Fin 40)) := by ext F; simp
+    rw [← hset, List.sum_toFinset f (List.nodup_finRange 40)]
   rw [h1]
   exact Finset.sum_congr rfl (fun F _ => faceSMin5_eq G F)
 
@@ -3878,52 +3949,58 @@ lemma applyZ2_inv {α : Type*} (f0 f1 f2 f3 : Bool) (G : Fin 5 → Bits16)
     P (applyZ2 f0 f1 f2 f3 G p) = P (G p) := by
   have hp1 : ∀ (H : Fin 5 → Bits16), P (flipPair01 H p) = P (H p) := by
     intro H; fin_cases p
-    · rw [(flipPair01_apply H).1, h0]
-    · rw [(flipPair01_apply H).2.1, h0]
-    · rw [(flipPair01_apply H).2.2.1, h0, h1]
-    · rw [(flipPair01_apply H).2.2.2.1, h0, h1]
-    · rw [(flipPair01_apply H).2.2.2.2, h0, h1]
+    · change P (flipPair01 H 0) = P (H 0); rw [(flipPair01_apply H).1, h0]
+    · change P (flipPair01 H 1) = P (H 1); rw [(flipPair01_apply H).2.1, h0]
+    · change P (flipPair01 H 2) = P (H 2); rw [(flipPair01_apply H).2.2.1, h0, h1]
+    · change P (flipPair01 H 3) = P (H 3); rw [(flipPair01_apply H).2.2.2.1, h0, h1]
+    · change P (flipPair01 H 4) = P (H 4); rw [(flipPair01_apply H).2.2.2.2, h0, h1]
   have hp2 : ∀ (H : Fin 5 → Bits16), P (flipPair02 H p) = P (H p) := by
     intro H; fin_cases p
-    · rw [(flipPair02_apply H).1, h1]
-    · rw [(flipPair02_apply H).2.1, h0, h1]
-    · rw [(flipPair02_apply H).2.2.1, h0]
-    · rw [(flipPair02_apply H).2.2.2.1, h0, h2]
-    · rw [(flipPair02_apply H).2.2.2.2, h0, h2]
+    · change P (flipPair02 H 0) = P (H 0); rw [(flipPair02_apply H).1, h1]
+    · change P (flipPair02 H 1) = P (H 1); rw [(flipPair02_apply H).2.1, h0, h1]
+    · change P (flipPair02 H 2) = P (H 2); rw [(flipPair02_apply H).2.2.1, h0]
+    · change P (flipPair02 H 3) = P (H 3); rw [(flipPair02_apply H).2.2.2.1, h0, h2]
+    · change P (flipPair02 H 4) = P (H 4); rw [(flipPair02_apply H).2.2.2.2, h0, h2]
   have hp3 : ∀ (H : Fin 5 → Bits16), P (flipPair03 H p) = P (H p) := by
     intro H; fin_cases p
-    · rw [(flipPair03_apply H).1, h2]
-    · rw [(flipPair03_apply H).2.1, h0, h2]
-    · rw [(flipPair03_apply H).2.2.1, h0, h2]
-    · rw [(flipPair03_apply H).2.2.2.1, h0]
-    · rw [(flipPair03_apply H).2.2.2.2, h0, h3]
+    · change P (flipPair03 H 0) = P (H 0); rw [(flipPair03_apply H).1, h2]
+    · change P (flipPair03 H 1) = P (H 1); rw [(flipPair03_apply H).2.1, h0, h2]
+    · change P (flipPair03 H 2) = P (H 2); rw [(flipPair03_apply H).2.2.1, h0, h2]
+    · change P (flipPair03 H 3) = P (H 3); rw [(flipPair03_apply H).2.2.2.1, h0]
+    · change P (flipPair03 H 4) = P (H 4); rw [(flipPair03_apply H).2.2.2.2, h0, h3]
   have hp4 : ∀ (H : Fin 5 → Bits16), P (flipPair04 H p) = P (H p) := by
     intro H; fin_cases p
-    · rw [(flipPair04_apply H).1, h3]
-    · rw [(flipPair04_apply H).2.1, h0, h3]
-    · rw [(flipPair04_apply H).2.2.1, h0, h3]
-    · rw [(flipPair04_apply H).2.2.2.1, h0, h3]
-    · rw [(flipPair04_apply H).2.2.2.2, h0]
+    · change P (flipPair04 H 0) = P (H 0); rw [(flipPair04_apply H).1, h3]
+    · change P (flipPair04 H 1) = P (H 1); rw [(flipPair04_apply H).2.1, h0, h3]
+    · change P (flipPair04 H 2) = P (H 2); rw [(flipPair04_apply H).2.2.1, h0, h3]
+    · change P (flipPair04 H 3) = P (H 3); rw [(flipPair04_apply H).2.2.2.1, h0, h3]
+    · change P (flipPair04 H 4) = P (H 4); rw [(flipPair04_apply H).2.2.2.2, h0]
   unfold applyZ2
   cases f3 <;> cases f2 <;> cases f1 <;> cases f0 <;>
     simp only [Bool.false_eq_true, ↓reduceIte, hp1, hp2, hp3, hp4]
 
+private lemma beq_const_of_invol (f : Bits16 → Bits16) (c : Bits16)
+    (hinv : ∀ g, f (f g) = g) (hc : f c = c) (g : Bits16) : (f g == c) = (g == c) :=
+  Bool.eq_iff_iff.mpr (by
+    rw [beq_iff_eq, beq_iff_eq]
+    exact ⟨fun h => by rw [← hinv g, h, hc], fun h => by rw [h, hc]⟩)
+
 lemma applyZ2_constTrue (f0 f1 f2 f3 : Bool) (G : Fin 5 → Bits16) (p : Fin 5)
     (hc : G p = constTrue16) : applyZ2 f0 f1 f2 f3 G p = constTrue16 := by
   have h := applyZ2_inv f0 f1 f2 f3 G (fun g => g == constTrue16)
-    (fun g => Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; constructor <;> intro h'; · rcases g with ⟨_,_,_,_⟩; exact congrArg flipBit0 h'; · rw [h']; rfl))
-    (fun g => Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; constructor <;> intro h'; · rcases g with ⟨_,_,_,_⟩; exact congrArg flipBit1 h'; · rw [h']; rfl))
-    (fun g => Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; constructor <;> intro h'; · rcases g with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; exact congrArg flipBit2 h'; · rw [h']; rfl))
-    (fun g => Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; constructor <;> intro h'; · rcases g with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; exact congrArg flipBit3 h'; · rw [h']; rfl)) p
+    (beq_const_of_invol flipBit0 constTrue16 (fun ⟨_,_,_,_⟩ => rfl) rfl)
+    (beq_const_of_invol flipBit1 constTrue16 (fun ⟨_,_,_,_⟩ => rfl) rfl)
+    (beq_const_of_invol flipBit2 constTrue16 (fun ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩ => rfl) rfl)
+    (beq_const_of_invol flipBit3 constTrue16 (fun ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩ => rfl) rfl) p
   rw [hc, beq_self_eq_true, beq_iff_eq] at h; exact h
 
 lemma applyZ2_constFalse (f0 f1 f2 f3 : Bool) (G : Fin 5 → Bits16) (p : Fin 5)
     (hc : G p = constFalse16) : applyZ2 f0 f1 f2 f3 G p = constFalse16 := by
   have h := applyZ2_inv f0 f1 f2 f3 G (fun g => g == constFalse16)
-    (fun g => Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; constructor <;> intro h'; · rcases g with ⟨_,_,_,_⟩; exact congrArg flipBit0 h'; · rw [h']; rfl))
-    (fun g => Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; constructor <;> intro h'; · rcases g with ⟨_,_,_,_⟩; exact congrArg flipBit1 h'; · rw [h']; rfl))
-    (fun g => Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; constructor <;> intro h'; · rcases g with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; exact congrArg flipBit2 h'; · rw [h']; rfl))
-    (fun g => Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; constructor <;> intro h'; · rcases g with ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩; exact congrArg flipBit3 h'; · rw [h']; rfl)) p
+    (beq_const_of_invol flipBit0 constFalse16 (fun ⟨_,_,_,_⟩ => rfl) rfl)
+    (beq_const_of_invol flipBit1 constFalse16 (fun ⟨_,_,_,_⟩ => rfl) rfl)
+    (beq_const_of_invol flipBit2 constFalse16 (fun ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩ => rfl) rfl)
+    (beq_const_of_invol flipBit3 constFalse16 (fun ⟨⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩,⟨_,_,_,_⟩⟩ => rfl) rfl) p
   rw [hc, beq_self_eq_true, beq_iff_eq] at h; exact h
 
 def checkAllSortedIdx (maxW lo hi : ℕ) (P : ℕ × Bits16 → Bool) : ℕ → List (ℕ × Bits16) → Bool

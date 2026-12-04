@@ -76,7 +76,7 @@ private lemma eq9_injective : Function.Injective eq9 := by
   have h2 : eq9 i 2 = eq9 j 2 := congrFun h 2
   fin_cases i <;> fin_cases j <;>
     simp only [eq9, p3] at h0 h1 h2 <;>
-    first | rfl | (exfalso; first | norm_num at h0 | norm_num at h1 | norm_num at h2)
+    first | rfl | (exfalso; norm_num at *; try linarith)
 
 private def supp0 : Fin 0 → Fin 3 := Fin.elim0
 private def supp12 : Fin 2 → Fin 3 | ⟨0, _⟩ => 1 | ⟨1, _⟩ => 2
