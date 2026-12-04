@@ -19,24 +19,29 @@ Pure kernel verification only.
 -/
 
 namespace NashM5
+set_option maxRecDepth 16000
 
 /-! ### 1. Opponent-Swap Invariance of `W` for `k = 3, 4` -/
 
 lemma k3_11_W_swapOpp01 (g : Bits16) : k3_11_W (swapOpp01 g) = k3_11_W g := by
   unfold k3_11_W k3_11_ws0 k3_11_ws1 k3_11_ws2 k3_11_ws3 swapOpp01
   rw [sqUniv2_swap12 g.q0.a g.q1.a g.q2.a g.q3.a, sqUniv2_swap12 g.q0.c g.q1.c g.q2.c g.q3.c, sqUniv2_swap12 g.q0.b g.q1.b g.q2.b g.q3.b, sqUniv2_swap12 g.q0.d g.q1.d g.q2.d g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cDiff2 = _f_sq2cDiff2, sqUniv2 = _f_sqUniv2
   ring
 lemma k3_20_W_swapOpp01 (g : Bits16) : k3_20_W (swapOpp01 g) = k3_20_W g := by
   unfold k3_20_W k3_20_ws0 k3_20_ws1 k3_20_ws2 k3_20_ws3 swapOpp01
   rw [sqUniv2_swap12 g.q0.a g.q1.a g.q2.a g.q3.a, sqUniv2_swap12 g.q0.c g.q1.c g.q2.c g.q3.c, sqUniv2_swap12 g.q0.b g.q1.b g.q2.b g.q3.b, sqUniv2_swap12 g.q0.d g.q1.d g.q2.d g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cSame2 = _f_sq2cSame2, sqUniv2 = _f_sqUniv2
   ring
 lemma k4_10_W_swapOpp01 (g : Bits16) : k4_10_W (swapOpp01 g) = k4_10_W g := by
   unfold k4_10_W k4_10_ws0 k4_10_ws1 k4_10_ws2 k4_10_ws3 swapOpp01
   rw [sqUniv2_swap12 g.q0.a g.q1.a g.q2.a g.q3.a, sqUniv2_swap12 g.q0.c g.q1.c g.q2.c g.q3.c, sqUniv2_swap12 g.q0.b g.q1.b g.q2.b g.q3.b, sqUniv2_swap12 g.q0.d g.q1.d g.q2.d g.q3.d]
+  generalize sq1c = _f_sq1c, sqUniv2 = _f_sqUniv2
   ring
 lemma k4_10_W_swapOpp12 (g : Bits16) : k4_10_W (swapOpp12 g) = k4_10_W g := by
   unfold k4_10_W k4_10_ws0 k4_10_ws1 k4_10_ws2 k4_10_ws3 swapOpp12
   rw [sqUniv2_swap12 g.q0.a g.q0.c g.q1.a g.q1.c, sqUniv2_swap12 g.q2.a g.q2.c g.q3.a g.q3.c, sqUniv2_swap12 g.q0.b g.q0.d g.q1.b g.q1.d, sqUniv2_swap12 g.q2.b g.q2.d g.q3.b g.q3.d]
+  generalize sq1c = _f_sq1c, sqUniv2 = _f_sqUniv2
   ring
 
 /-! ### 2. Case `k = 0` (`0+5`, `1+4`, `2+3`) -/
@@ -59,6 +64,7 @@ lemma case_k0_23_defect_ge_31 : 31 ≤ totalCoupledDefect (mkG5 constTrue16 cons
 
 /-! ### 3. Case `k = 1` (`0+4`, `1+3`, `2+2`) Directly on `totalCoupledDefect` -/
 
+set_option maxHeartbeats 600000 in
 theorem case_k1_04_Q5 (G : Fin 5 → Bits16)
     (hc1 : G 1 = constTrue16) (hc2 : G 2 = constTrue16)
     (hc3 : G 3 = constTrue16) (hc4 : G 4 = constTrue16) :
@@ -86,7 +92,7 @@ theorem case_k1_04_Q5 (G : Fin 5 → Bits16)
     have hu13 := hpair (G 0).q3.b
     have hu14 := hpair (G 0).q3.c
     have hu15 := hpair (G 0).q3.d
-    simp only [Bool.not_not] at *
+    (try simp only [Bool.not_not] at *)
     linarith
   unfold totalCoupledDefect; omega
 
@@ -102,20 +108,24 @@ def k1_13_W (g : Bits16) : ℕ :=
   k1_13_ws0 g.q0 + k1_13_ws1 g.q0 g.q1 + k1_13_ws2 g.q0 g.q2 + k1_13_ws3 g.q0 g.q1 g.q2 g.q3
 
 lemma k1_13_W_flipBit0 (g : Bits16) : k1_13_W (flipBit0 g) = k1_13_W g := by
-  unfold k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3 flipBit0 popN4
+  unfold k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3 flipBit0
   rw [sq2cSame2_flipV true g.q0.a g.q1.a g.q2.a g.q3.a, sq2cSame2_flipV true g.q0.c g.q1.c g.q2.c g.q3.c, sq2cSame2_flipV true g.q0.b g.q1.b g.q2.b g.q3.b, sq2cSame2_flipV true g.q0.d g.q1.d g.q2.d g.q3.d, sq2cSame2_flipV true g.q0.a g.q0.c g.q2.a g.q2.c, sq2cSame2_flipV true g.q1.a g.q1.c g.q3.a g.q3.c, sq2cSame2_flipV true g.q0.b g.q0.d g.q2.b g.q2.d, sq2cSame2_flipV true g.q1.b g.q1.d g.q3.b g.q3.d, sq2cDiff2_flipV g.q0.a g.q0.b g.q2.a g.q2.b, sq2cDiff2_flipV g.q1.a g.q1.b g.q3.a g.q3.b, sq2cDiff2_flipV g.q0.c g.q0.d g.q2.c g.q2.d, sq2cDiff2_flipV g.q1.c g.q1.d g.q3.c g.q3.d]
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k1_13_W_flipBit1 (g : Bits16) : k1_13_W (flipBit1 g) = k1_13_W g := by
-  unfold k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3 flipBit1 popN4
+  unfold k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3 flipBit1
   rw [sq2cSame2_flipH true g.q0.a g.q1.a g.q2.a g.q3.a, sq2cSame2_flipH true g.q0.c g.q1.c g.q2.c g.q3.c, sq2cSame2_flipH true g.q0.b g.q1.b g.q2.b g.q3.b, sq2cSame2_flipH true g.q0.d g.q1.d g.q2.d g.q3.d, sq2cSame2_flipV true g.q0.a g.q0.c g.q1.a g.q1.c, sq2cSame2_flipV true g.q2.a g.q2.c g.q3.a g.q3.c, sq2cSame2_flipV true g.q0.b g.q0.d g.q1.b g.q1.d, sq2cSame2_flipV true g.q2.b g.q2.d g.q3.b g.q3.d, sq2cDiff2_flipV g.q0.a g.q0.b g.q1.a g.q1.b, sq2cDiff2_flipV g.q2.a g.q2.b g.q3.a g.q3.b, sq2cDiff2_flipV g.q0.c g.q0.d g.q1.c g.q1.d, sq2cDiff2_flipV g.q2.c g.q2.d g.q3.c g.q3.d]
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k1_13_W_flipBit2 (g : Bits16) : k1_13_W (flipBit2 g) = k1_13_W g := by
-  unfold k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3 flipBit2 popN4
+  unfold k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3 flipBit2
   rw [sq2cSame2_flipH true g.q0.a g.q0.c g.q2.a g.q2.c, sq2cSame2_flipH true g.q1.a g.q1.c g.q3.a g.q3.c, sq2cSame2_flipH true g.q0.b g.q0.d g.q2.b g.q2.d, sq2cSame2_flipH true g.q1.b g.q1.d g.q3.b g.q3.d, sq2cSame2_flipH true g.q0.a g.q0.c g.q1.a g.q1.c, sq2cSame2_flipH true g.q2.a g.q2.c g.q3.a g.q3.c, sq2cSame2_flipH true g.q0.b g.q0.d g.q1.b g.q1.d, sq2cSame2_flipH true g.q2.b g.q2.d g.q3.b g.q3.d, sq2cDiff2_flipV g.q0.a g.q0.b g.q0.c g.q0.d, sq2cDiff2_flipV g.q2.a g.q2.b g.q2.c g.q2.d, sq2cDiff2_flipV g.q1.a g.q1.b g.q1.c g.q1.d, sq2cDiff2_flipV g.q3.a g.q3.b g.q3.c g.q3.d]
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k1_13_W_flipBit3 (g : Bits16) : k1_13_W (flipBit3 g) = k1_13_W g := by
-  unfold k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3 flipBit3 popN4
+  unfold k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3 flipBit3
   rw [sq2cDiff2_flipH g.q0.a g.q0.b g.q2.a g.q2.b, sq2cDiff2_flipH g.q1.a g.q1.b g.q3.a g.q3.b, sq2cDiff2_flipH g.q0.c g.q0.d g.q2.c g.q2.d, sq2cDiff2_flipH g.q1.c g.q1.d g.q3.c g.q3.d, sq2cDiff2_flipH g.q0.a g.q0.b g.q1.a g.q1.b, sq2cDiff2_flipH g.q2.a g.q2.b g.q3.a g.q3.b, sq2cDiff2_flipH g.q0.c g.q0.d g.q1.c g.q1.d, sq2cDiff2_flipH g.q2.c g.q2.d g.q3.c g.q3.d, sq2cDiff2_flipH g.q0.a g.q0.b g.q0.c g.q0.d, sq2cDiff2_flipH g.q2.a g.q2.b g.q2.c g.q2.d, sq2cDiff2_flipH g.q1.a g.q1.b g.q1.c g.q1.d, sq2cDiff2_flipH g.q3.a g.q3.b g.q3.c g.q3.d]
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 
 def k1_13_faceCharge5 (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) : ℕ :=
@@ -210,6 +220,7 @@ lemma k1_13_sum_faceCharge (G : Fin 5 → Bits16) :
   rw [sum_fin40]
   unfold k1_13_faceCharge5 k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3
   dsimp only
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 
 lemma k1_13_W_sum_le (G : Fin 5 → Bits16) (hc1 : G 1 = constTrue16) (hc2 : G 2 = constTrue16) (hc3 : G 3 = constTrue16) (hc4 : G 4 = constFalse16) :
@@ -291,6 +302,7 @@ lemma k1_13_cands_W_ok : k1_13_cands.all (fun p => p.1 == k1_13_W p.2) = true :=
 lemma k1_13_cands_mem_W {w : ℕ} {g : Bits16} (h : (w, g) ∈ k1_13_cands) : w = k1_13_W g := by
   have := List.all_eq_true.mp k1_13_cands_W_ok (w, g) h; simpa [beq_iff_eq] using this
 
+set_option maxHeartbeats 1000000 in
 private lemma k1_13_cands_coupled_ok :
     k1_13_cands.all (fun p => Nat.ble 31 (totalSMin5 p.2 constTrue16 constTrue16 constTrue16 constFalse16 + totalE5_5 p.2 constTrue16 constTrue16 constTrue16 constFalse16 + maxCouplingBonus (mkG5 p.2 constTrue16 constTrue16 constTrue16 constFalse16))) = true := by
   decide
@@ -317,20 +329,24 @@ def k1_22_W (g : Bits16) : ℕ :=
   k1_22_ws0 g.q0 + k1_22_ws1 g.q0 g.q1 + k1_22_ws2 g.q0 g.q2 + k1_22_ws3 g.q0 g.q1 g.q2 g.q3
 
 lemma k1_22_W_flipBit0 (g : Bits16) : k1_22_W (flipBit0 g) = k1_22_W g := by
-  unfold k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3 flipBit0 popN4
+  unfold k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3 flipBit0
   rw [sq2cSame2_flipV true g.q0.a g.q1.a g.q2.a g.q3.a, sq2cSame2_flipV true g.q0.c g.q1.c g.q2.c g.q3.c, sq2cSame2_flipV true g.q0.b g.q1.b g.q2.b g.q3.b, sq2cSame2_flipV true g.q0.d g.q1.d g.q2.d g.q3.d, sq2cDiff2_flipV g.q0.a g.q0.c g.q2.a g.q2.c, sq2cDiff2_flipV g.q1.a g.q1.c g.q3.a g.q3.c, sq2cDiff2_flipV g.q0.b g.q0.d g.q2.b g.q2.d, sq2cDiff2_flipV g.q1.b g.q1.d g.q3.b g.q3.d, sq2cDiff2_flipV g.q0.a g.q0.b g.q2.a g.q2.b, sq2cDiff2_flipV g.q1.a g.q1.b g.q3.a g.q3.b, sq2cDiff2_flipV g.q0.c g.q0.d g.q2.c g.q2.d, sq2cDiff2_flipV g.q1.c g.q1.d g.q3.c g.q3.d]
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k1_22_W_flipBit1 (g : Bits16) : k1_22_W (flipBit1 g) = k1_22_W g := by
-  unfold k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3 flipBit1 popN4
+  unfold k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3 flipBit1
   rw [sq2cSame2_flipH true g.q0.a g.q1.a g.q2.a g.q3.a, sq2cSame2_flipH true g.q0.c g.q1.c g.q2.c g.q3.c, sq2cSame2_flipH true g.q0.b g.q1.b g.q2.b g.q3.b, sq2cSame2_flipH true g.q0.d g.q1.d g.q2.d g.q3.d, sq2cDiff2_flipV g.q0.a g.q0.c g.q1.a g.q1.c, sq2cDiff2_flipV g.q2.a g.q2.c g.q3.a g.q3.c, sq2cDiff2_flipV g.q0.b g.q0.d g.q1.b g.q1.d, sq2cDiff2_flipV g.q2.b g.q2.d g.q3.b g.q3.d, sq2cDiff2_flipV g.q0.a g.q0.b g.q1.a g.q1.b, sq2cDiff2_flipV g.q2.a g.q2.b g.q3.a g.q3.b, sq2cDiff2_flipV g.q0.c g.q0.d g.q1.c g.q1.d, sq2cDiff2_flipV g.q2.c g.q2.d g.q3.c g.q3.d]
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k1_22_W_flipBit2 (g : Bits16) : k1_22_W (flipBit2 g) = k1_22_W g := by
-  unfold k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3 flipBit2 popN4
+  unfold k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3 flipBit2
   rw [sq2cDiff2_flipH g.q0.a g.q0.c g.q2.a g.q2.c, sq2cDiff2_flipH g.q1.a g.q1.c g.q3.a g.q3.c, sq2cDiff2_flipH g.q0.b g.q0.d g.q2.b g.q2.d, sq2cDiff2_flipH g.q1.b g.q1.d g.q3.b g.q3.d, sq2cDiff2_flipH g.q0.a g.q0.c g.q1.a g.q1.c, sq2cDiff2_flipH g.q2.a g.q2.c g.q3.a g.q3.c, sq2cDiff2_flipH g.q0.b g.q0.d g.q1.b g.q1.d, sq2cDiff2_flipH g.q2.b g.q2.d g.q3.b g.q3.d, sq2cSame2_flipV false g.q0.a g.q0.b g.q0.c g.q0.d, sq2cSame2_flipV false g.q2.a g.q2.b g.q2.c g.q2.d, sq2cSame2_flipV false g.q1.a g.q1.b g.q1.c g.q1.d, sq2cSame2_flipV false g.q3.a g.q3.b g.q3.c g.q3.d]
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k1_22_W_flipBit3 (g : Bits16) : k1_22_W (flipBit3 g) = k1_22_W g := by
-  unfold k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3 flipBit3 popN4
+  unfold k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3 flipBit3
   rw [sq2cDiff2_flipH g.q0.a g.q0.b g.q2.a g.q2.b, sq2cDiff2_flipH g.q1.a g.q1.b g.q3.a g.q3.b, sq2cDiff2_flipH g.q0.c g.q0.d g.q2.c g.q2.d, sq2cDiff2_flipH g.q1.c g.q1.d g.q3.c g.q3.d, sq2cDiff2_flipH g.q0.a g.q0.b g.q1.a g.q1.b, sq2cDiff2_flipH g.q2.a g.q2.b g.q3.a g.q3.b, sq2cDiff2_flipH g.q0.c g.q0.d g.q1.c g.q1.d, sq2cDiff2_flipH g.q2.c g.q2.d g.q3.c g.q3.d, sq2cSame2_flipH false g.q0.a g.q0.b g.q0.c g.q0.d, sq2cSame2_flipH false g.q2.a g.q2.b g.q2.c g.q2.d, sq2cSame2_flipH false g.q1.a g.q1.b g.q1.c g.q1.d, sq2cSame2_flipH false g.q3.a g.q3.b g.q3.c g.q3.d]
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 
 def k1_22_faceCharge5 (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) : ℕ :=
@@ -425,6 +441,7 @@ lemma k1_22_sum_faceCharge (G : Fin 5 → Bits16) :
   rw [sum_fin40]
   unfold k1_22_faceCharge5 k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3
   dsimp only
+  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 
 lemma k1_22_W_sum_le (G : Fin 5 → Bits16) (hc1 : G 1 = constTrue16) (hc2 : G 2 = constTrue16) (hc3 : G 3 = constFalse16) (hc4 : G 4 = constFalse16) :
@@ -486,6 +503,7 @@ lemma k1_22_cands_W_ok : k1_22_cands.all (fun p => p.1 == k1_22_W p.2) = true :=
 lemma k1_22_cands_mem_W {w : ℕ} {g : Bits16} (h : (w, g) ∈ k1_22_cands) : w = k1_22_W g := by
   have := List.all_eq_true.mp k1_22_cands_W_ok (w, g) h; simpa [beq_iff_eq] using this
 
+set_option maxHeartbeats 1000000 in
 private lemma k1_22_cands_coupled_ok :
     k1_22_cands.all (fun p => Nat.ble 31 (totalSMin5 p.2 constTrue16 constTrue16 constFalse16 constFalse16 + totalE5_5 p.2 constTrue16 constTrue16 constFalse16 constFalse16 + maxCouplingBonus (mkG5 p.2 constTrue16 constTrue16 constFalse16 constFalse16))) = true := by
   decide
@@ -508,6 +526,7 @@ def facePatBits (b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 : Bool) : ℕ :=
   64 * (if b6 then 1 else 0) + 128 * (if b7 then 1 else 0) + 256 * (if b8 then 1 else 0) +
   512 * (if b9 then 1 else 0) + 1024 * (if b10 then 1 else 0) + 2048 * (if b11 then 1 else 0)
 
+set_option maxHeartbeats 1000000 in
 private lemma facePatBits_props_ok :
     allQ12 (fun b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 =>
       let p := facePatBits b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11
@@ -555,7 +574,6 @@ lemma vertexDeg_le_five (G : Fin 5 → Bits16) (v : Fin 32) : vertexDeg G v ≤ 
   fin_cases v <;> (unfold vertexDeg; exact h5 ..)
 
 set_option maxHeartbeats 800000 in
-set_option maxRecDepth 2000 in
 lemma sum_cUniv2_eq_sum_W2_univ (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, cUniv2Pat (facePat G F).val) = ∑ p : Fin 5, W2_univ (G p).get := by
   simp only [facePat_cUniv2_eq]; rw [sum_fin40, sum_fin5]
@@ -565,6 +583,7 @@ lemma sum_cUniv2_eq_sum_W2_univ (G : Fin 5 → Bits16) :
     Bits16.get_8, Bits16.get_9, Bits16.get_10, Bits16.get_11,
     Bits16.get_12, Bits16.get_13, Bits16.get_14, Bits16.get_15,
     Bool.not_not, sqUniv2_not]
+  generalize sqUniv2 = _fu
   ring
 
 theorem case_k5_Q5 (G : Fin 5 → Bits16) (hnc : ∀ p : Fin 5, isConst16 (G p) = false) :

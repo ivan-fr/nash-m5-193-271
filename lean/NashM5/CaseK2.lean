@@ -9,6 +9,7 @@ Pure kernel verification only.
 -/
 
 namespace NashM5
+set_option maxRecDepth 16000
 
 def checkPairK2 (c2 c3 c4 g0 g1 : Bits16) : Bool :=
   let s := totalSMin5 g0 g1 c2 c3 c4
@@ -41,20 +42,24 @@ def k2_12_W (g : Bits16) : ℕ :=
   k2_12_ws0 g.q0 + k2_12_ws1 g.q0 g.q1 + k2_12_ws2 g.q0 g.q2 + k2_12_ws3 g.q0 g.q1 g.q2 g.q3
 
 lemma k2_12_W_flipBit0 (g : Bits16) : k2_12_W (flipBit0 g) = k2_12_W g := by
-  unfold k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3 flipBit0 popN4
+  unfold k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3 flipBit0
   rw [sq1c_flipV true g.q0.a g.q1.a g.q2.a g.q3.a, sq1c_flipV true g.q0.c g.q1.c g.q2.c g.q3.c, sq1c_flipV true g.q0.b g.q1.b g.q2.b g.q3.b, sq1c_flipV true g.q0.d g.q1.d g.q2.d g.q3.d, sq1c_flipV true g.q0.a g.q0.c g.q2.a g.q2.c, sq1c_flipV true g.q1.a g.q1.c g.q3.a g.q3.c, sq1c_flipV true g.q0.b g.q0.d g.q2.b g.q2.d, sq1c_flipV true g.q1.b g.q1.d g.q3.b g.q3.d, sq1c_flipV false g.q0.a g.q0.b g.q2.a g.q2.b, sq1c_flipV false g.q1.a g.q1.b g.q3.a g.q3.b, sq1c_flipV false g.q0.c g.q0.d g.q2.c g.q2.d, sq1c_flipV false g.q1.c g.q1.d g.q3.c g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k2_12_W_flipBit1 (g : Bits16) : k2_12_W (flipBit1 g) = k2_12_W g := by
-  unfold k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3 flipBit1 popN4
+  unfold k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3 flipBit1
   rw [sq1c_flipH true g.q0.a g.q1.a g.q2.a g.q3.a, sq1c_flipH true g.q0.c g.q1.c g.q2.c g.q3.c, sq1c_flipH true g.q0.b g.q1.b g.q2.b g.q3.b, sq1c_flipH true g.q0.d g.q1.d g.q2.d g.q3.d, sq2cSame2_flipV true g.q0.a g.q0.c g.q1.a g.q1.c, sq2cSame2_flipV true g.q2.a g.q2.c g.q3.a g.q3.c, sq2cSame2_flipV true g.q0.b g.q0.d g.q1.b g.q1.d, sq2cSame2_flipV true g.q2.b g.q2.d g.q3.b g.q3.d, sq2cDiff2_flipV g.q0.a g.q0.b g.q1.a g.q1.b, sq2cDiff2_flipV g.q2.a g.q2.b g.q3.a g.q3.b, sq2cDiff2_flipV g.q0.c g.q0.d g.q1.c g.q1.d, sq2cDiff2_flipV g.q2.c g.q2.d g.q3.c g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k2_12_W_flipBit2 (g : Bits16) : k2_12_W (flipBit2 g) = k2_12_W g := by
-  unfold k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3 flipBit2 popN4
+  unfold k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3 flipBit2
   rw [sq1c_flipH true g.q0.a g.q0.c g.q2.a g.q2.c, sq1c_flipH true g.q1.a g.q1.c g.q3.a g.q3.c, sq1c_flipH true g.q0.b g.q0.d g.q2.b g.q2.d, sq1c_flipH true g.q1.b g.q1.d g.q3.b g.q3.d, sq2cSame2_flipH true g.q0.a g.q0.c g.q1.a g.q1.c, sq2cSame2_flipH true g.q2.a g.q2.c g.q3.a g.q3.c, sq2cSame2_flipH true g.q0.b g.q0.d g.q1.b g.q1.d, sq2cSame2_flipH true g.q2.b g.q2.d g.q3.b g.q3.d, sq2cDiff2_flipV g.q0.a g.q0.b g.q0.c g.q0.d, sq2cDiff2_flipV g.q2.a g.q2.b g.q2.c g.q2.d, sq2cDiff2_flipV g.q1.a g.q1.b g.q1.c g.q1.d, sq2cDiff2_flipV g.q3.a g.q3.b g.q3.c g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k2_12_W_flipBit3 (g : Bits16) : k2_12_W (flipBit3 g) = k2_12_W g := by
-  unfold k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3 flipBit3 popN4
+  unfold k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3 flipBit3
   rw [sq1c_flipH false g.q0.a g.q0.b g.q2.a g.q2.b, sq1c_flipH false g.q1.a g.q1.b g.q3.a g.q3.b, sq1c_flipH false g.q0.c g.q0.d g.q2.c g.q2.d, sq1c_flipH false g.q1.c g.q1.d g.q3.c g.q3.d, sq2cDiff2_flipH g.q0.a g.q0.b g.q1.a g.q1.b, sq2cDiff2_flipH g.q2.a g.q2.b g.q3.a g.q3.b, sq2cDiff2_flipH g.q0.c g.q0.d g.q1.c g.q1.d, sq2cDiff2_flipH g.q2.c g.q2.d g.q3.c g.q3.d, sq2cDiff2_flipH g.q0.a g.q0.b g.q0.c g.q0.d, sq2cDiff2_flipH g.q2.a g.q2.b g.q2.c g.q2.d, sq2cDiff2_flipH g.q1.a g.q1.b g.q1.c g.q1.d, sq2cDiff2_flipH g.q3.a g.q3.b g.q3.c g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 
 def k2_12_faceCharge5 (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) : ℕ :=
@@ -149,6 +154,7 @@ lemma k2_12_sum_faceCharge (G : Fin 5 → Bits16) :
   rw [sum_fin40]
   unfold k2_12_faceCharge5 k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3
   dsimp only
+  generalize sq1c = _f_sq1c, sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
   ring
 
 lemma k2_12_W_sum_le (G : Fin 5 → Bits16) (hc2 : G 2 = constTrue16) (hc3 : G 3 = constTrue16) (hc4 : G 4 = constFalse16) :
@@ -256,16 +262,16 @@ lemma k2_12_exists_z2_rep (g : Bits16) (hnc : isConst16 g = false) (hle : k2_12_
   rcases k2_12_cands_complete g hnc (by omega) with ⟨w, hmem⟩
   have hw := k2_12_cands_mem_W hmem
   have hchk := checkAllSorted_sound k2_12_cands_sorted k2_12_z2_ok hmem (by dsimp; omega)
-  simp only [Bool.not_eq_true', k2_12_inRepsZ2] at hchk
+  simp only [Bool.not_eq_true'] at hchk
   by_contra hnone
   have hall : k2_12_inRepsZ2 g = true := by
     unfold k2_12_inRepsZ2
-    have : ∀ f0 f1 f2 f3 : Bool, !(k2_12_reps.contains (let g1 := if f0 then flipBit0 g else g; let g2 := if f1 then flipBit1 g1 else g1; let g3 := if f2 then flipBit2 g2 else g2; if f3 then flipBit3 g3 else g3)) = true := by
+    have hfalse : ∀ f0 f1 f2 f3 : Bool, !(k2_12_reps.contains (let g1 := if f0 then flipBit0 g else g; let g2 := if f1 then flipBit1 g1 else g1; let g3 := if f2 then flipBit2 g2 else g2; if f3 then flipBit3 g3 else g3)) = true := by
       intro f0 f1 f2 f3
       cases hc : k2_12_reps.contains _
       · rfl
       · exfalso; exact hnone ⟨f0, f1, f2, f3, List.contains_iff_mem.mp hc⟩
-    unfold allQ4 allQ3 allQ2 allQ1; simp [this]
+    unfold allQ4 allQ3 allQ2 allQ1; simp only [hfalse, Bool.and_self]
   rw [hall] at hchk; cases hchk
 
 private lemma k2_12_cands_ge_min : k2_12_cands.all (fun p => Nat.ble 12 p.1) = true := by decide
@@ -308,9 +314,9 @@ theorem case_k2_12_defect_ge_31 (G : Fin 5 → Bits16)
     have hc2' : G' 2 = constTrue16 := applyZ2_constTrue f0 f1 f2 f3 G 2 hc2
     have hc3' : G' 3 = constTrue16 := applyZ2_constTrue f0 f1 f2 f3 G 3 hc3
     have hc4' : G' 4 = constFalse16 := applyZ2_constFalse f0 f1 f2 f3 G 4 hc4
-    have hG'0 : G' 0 ∈ k2_12_reps := by rw [applyZ2_zero]; exact hrep
+    have hG'0 : G' 0 ∈ k2_12_reps := by dsimp only [G']; rw [applyZ2_zero]; exact hrep
     have hmin0 : 12 ≤ k2_12_W (G' 0) := by rw [hW_inv 0]; exact k2_12_min_W (G 0) h0 hle0
-    have hle1 : k2_12_W (G' 1) ≤ 48 := by rw [hW_inv 1]; omega
+    have hle1 : k2_12_W (G' 1) ≤ 48 := by rw [hW_inv 1]; have := hW_inv 0; omega
     have hnc1' : isConst16 (G' 1) = false := by rw [hnc_inv 1]; exact h1
     rcases k2_12_cands_complete (G' 1) hnc1' hle1 with ⟨w1, hmem1⟩
     have hw1 := k2_12_cands_mem_W hmem1
@@ -323,33 +329,33 @@ theorem case_k2_12_defect_ge_31 (G : Fin 5 → Bits16)
       have hw0_val : k2_12_W ⟨xF,xF,x0,x0⟩ = 12 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_12_cands_sorted k2_12_rep_0_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 12 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constFalse16 ⟨xF,xF,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_12_W ⟨x1,x0,x0,x0⟩ = 25 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_12_cands_sorted k2_12_rep_1_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 25 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constFalse16 ⟨x1,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_12_W ⟨x3,x0,x0,x0⟩ = 29 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_12_cands_sorted k2_12_rep_2_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 29 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constFalse16 ⟨x3,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_12_W ⟨xF,xF,xF,x7⟩ = 30 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_12_cands_sorted k2_12_rep_3_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 30 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constFalse16 ⟨xF,xF,xF,x7⟩ (G' 1) hok
 
 /-! ### Subcase `k2_03` -/
@@ -369,21 +375,25 @@ lemma k2_03_W_flipBit0 (g : Bits16) : k2_03_W (flipBit0 g) = k2_03_W g := by
   unfold k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 flipBit0 popN4
   simp only [ite_bool_eq_toNat]
   rw [sq1c_flipV true g.q0.a g.q1.a g.q2.a g.q3.a, sq1c_flipV true g.q0.c g.q1.c g.q2.c g.q3.c, sq1c_flipV true g.q0.b g.q1.b g.q2.b g.q3.b, sq1c_flipV true g.q0.d g.q1.d g.q2.d g.q3.d, sq1c_flipV true g.q0.a g.q0.c g.q2.a g.q2.c, sq1c_flipV true g.q1.a g.q1.c g.q3.a g.q3.c, sq1c_flipV true g.q0.b g.q0.d g.q2.b g.q2.d, sq1c_flipV true g.q1.b g.q1.d g.q3.b g.q3.d, sq1c_flipV true g.q0.a g.q0.b g.q2.a g.q2.b, sq1c_flipV true g.q1.a g.q1.b g.q3.a g.q3.b, sq1c_flipV true g.q0.c g.q0.d g.q2.c g.q2.d, sq1c_flipV true g.q1.c g.q1.d g.q3.c g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k2_03_W_flipBit1 (g : Bits16) : k2_03_W (flipBit1 g) = k2_03_W g := by
   unfold k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 flipBit1 popN4
   simp only [ite_bool_eq_toNat]
   rw [sq1c_flipH true g.q0.a g.q1.a g.q2.a g.q3.a, sq1c_flipH true g.q0.c g.q1.c g.q2.c g.q3.c, sq1c_flipH true g.q0.b g.q1.b g.q2.b g.q3.b, sq1c_flipH true g.q0.d g.q1.d g.q2.d g.q3.d, sq2cSame2_flipV true g.q0.a g.q0.c g.q1.a g.q1.c, sq2cSame2_flipV true g.q2.a g.q2.c g.q3.a g.q3.c, sq2cSame2_flipV true g.q0.b g.q0.d g.q1.b g.q1.d, sq2cSame2_flipV true g.q2.b g.q2.d g.q3.b g.q3.d, sq2cSame2_flipV true g.q0.a g.q0.b g.q1.a g.q1.b, sq2cSame2_flipV true g.q2.a g.q2.b g.q3.a g.q3.b, sq2cSame2_flipV true g.q0.c g.q0.d g.q1.c g.q1.d, sq2cSame2_flipV true g.q2.c g.q2.d g.q3.c g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k2_03_W_flipBit2 (g : Bits16) : k2_03_W (flipBit2 g) = k2_03_W g := by
   unfold k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 flipBit2 popN4
   simp only [ite_bool_eq_toNat]
   rw [sq1c_flipH true g.q0.a g.q0.c g.q2.a g.q2.c, sq1c_flipH true g.q1.a g.q1.c g.q3.a g.q3.c, sq1c_flipH true g.q0.b g.q0.d g.q2.b g.q2.d, sq1c_flipH true g.q1.b g.q1.d g.q3.b g.q3.d, sq2cSame2_flipH true g.q0.a g.q0.c g.q1.a g.q1.c, sq2cSame2_flipH true g.q2.a g.q2.c g.q3.a g.q3.c, sq2cSame2_flipH true g.q0.b g.q0.d g.q1.b g.q1.d, sq2cSame2_flipH true g.q2.b g.q2.d g.q3.b g.q3.d, sq2cSame2_flipV true g.q0.a g.q0.b g.q0.c g.q0.d, sq2cSame2_flipV true g.q2.a g.q2.b g.q2.c g.q2.d, sq2cSame2_flipV true g.q1.a g.q1.b g.q1.c g.q1.d, sq2cSame2_flipV true g.q3.a g.q3.b g.q3.c g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cSame2 = _f_sq2cSame2
   ring
 lemma k2_03_W_flipBit3 (g : Bits16) : k2_03_W (flipBit3 g) = k2_03_W g := by
   unfold k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 flipBit3 popN4
   simp only [ite_bool_eq_toNat]
   rw [sq1c_flipH true g.q0.a g.q0.b g.q2.a g.q2.b, sq1c_flipH true g.q1.a g.q1.b g.q3.a g.q3.b, sq1c_flipH true g.q0.c g.q0.d g.q2.c g.q2.d, sq1c_flipH true g.q1.c g.q1.d g.q3.c g.q3.d, sq2cSame2_flipH true g.q0.a g.q0.b g.q1.a g.q1.b, sq2cSame2_flipH true g.q2.a g.q2.b g.q3.a g.q3.b, sq2cSame2_flipH true g.q0.c g.q0.d g.q1.c g.q1.d, sq2cSame2_flipH true g.q2.c g.q2.d g.q3.c g.q3.d, sq2cSame2_flipH true g.q0.a g.q0.b g.q0.c g.q0.d, sq2cSame2_flipH true g.q2.a g.q2.b g.q2.c g.q2.d, sq2cSame2_flipH true g.q1.a g.q1.b g.q1.c g.q1.d, sq2cSame2_flipH true g.q3.a g.q3.b g.q3.c g.q3.d]
+  generalize sq1c = _f_sq1c, sq2cSame2 = _f_sq2cSame2
   ring
 
 def k2_03_faceCharge5 (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) : ℕ :=
@@ -473,6 +483,7 @@ lemma k2_03_faceCharge_le (G : Fin 5 → Bits16) (hc2 : G 2 = constTrue16) (hc3 
   · simp [k2_03_faceCharge5]
   · simp [k2_03_faceCharge5]
 
+set_option maxHeartbeats 800000 in
 lemma k2_03_sum_charge_and_e5 (G : Fin 5 → Bits16)
     (hc2 : G 2 = constTrue16) (hc3 : G 3 = constTrue16) (hc4 : G 4 = constTrue16) :
     k2_03_W (G 0) + k2_03_W (G 1) ≤ (∑ F : Fin 40, k2_03_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) + 2 * totalE5 G := by
@@ -515,12 +526,13 @@ lemma k2_03_sum_charge_and_e5 (G : Fin 5 → Bits16)
     have hv29 := heven (G 0).q3.b (G 1).q3.b
     have hv30 := heven (G 0).q3.c (G 1).q3.c
     have hv31 := hodd (G 0).q3.d (G 1).q3.d
-    simp only [Bool.not_not] at *
+    (try simp only [Bool.not_not] at *)
     linarith
   have hfc : (∑ F : Fin 40, k2_03_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) + 3 * (pop16 (G 0) + pop16 (G 1)) = k2_03_W (G 0) + k2_03_W (G 1) := by
     rw [sum_fin40]
     unfold k2_03_faceCharge5 k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 pop16
     dsimp only
+    generalize popN4 = _fp, sq1c = _f1, sq2cSame2 = _f2s
     ring
   omega
 
@@ -644,16 +656,16 @@ lemma k2_03_exists_z2_rep (g : Bits16) (hnc : isConst16 g = false) (hle : k2_03_
   rcases k2_03_cands_complete g hnc (by omega) with ⟨w, hmem⟩
   have hw := k2_03_cands_mem_W hmem
   have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_z2_ok hmem (by dsimp; omega)
-  simp only [Bool.not_eq_true', k2_03_inRepsZ2] at hchk
+  simp only [Bool.not_eq_true'] at hchk
   by_contra hnone
   have hall : k2_03_inRepsZ2 g = true := by
     unfold k2_03_inRepsZ2
-    have : ∀ f0 f1 f2 f3 : Bool, !(k2_03_reps.contains (let g1 := if f0 then flipBit0 g else g; let g2 := if f1 then flipBit1 g1 else g1; let g3 := if f2 then flipBit2 g2 else g2; if f3 then flipBit3 g3 else g3)) = true := by
+    have hfalse : ∀ f0 f1 f2 f3 : Bool, !(k2_03_reps.contains (let g1 := if f0 then flipBit0 g else g; let g2 := if f1 then flipBit1 g1 else g1; let g3 := if f2 then flipBit2 g2 else g2; if f3 then flipBit3 g3 else g3)) = true := by
       intro f0 f1 f2 f3
       cases hc : k2_03_reps.contains _
       · rfl
       · exfalso; exact hnone ⟨f0, f1, f2, f3, List.contains_iff_mem.mp hc⟩
-    unfold allQ4 allQ3 allQ2 allQ1; simp [this]
+    unfold allQ4 allQ3 allQ2 allQ1; simp only [hfalse, Bool.and_self]
   rw [hall] at hchk; cases hchk
 
 private lemma k2_03_cands_ge_min : k2_03_cands.all (fun p => Nat.ble 15 p.1) = true := by decide
@@ -714,9 +726,9 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
     have hc2' : G' 2 = constTrue16 := applyZ2_constTrue f0 f1 f2 f3 G 2 hc2
     have hc3' : G' 3 = constTrue16 := applyZ2_constTrue f0 f1 f2 f3 G 3 hc3
     have hc4' : G' 4 = constTrue16 := applyZ2_constTrue f0 f1 f2 f3 G 4 hc4
-    have hG'0 : G' 0 ∈ k2_03_reps := by rw [applyZ2_zero]; exact hrep
+    have hG'0 : G' 0 ∈ k2_03_reps := by dsimp only [G']; rw [applyZ2_zero]; exact hrep
     have hmin0 : 15 ≤ k2_03_W (G' 0) := by rw [hW_inv 0]; exact k2_03_min_W (G 0) h0 hle0
-    have hle1 : k2_03_W (G' 1) ≤ 45 := by rw [hW_inv 1]; omega
+    have hle1 : k2_03_W (G' 1) ≤ 45 := by rw [hW_inv 1]; have := hW_inv 0; omega
     have hnc1' : isConst16 (G' 1) = false := by rw [hnc_inv 1]; exact h1
     rcases k2_03_cands_complete (G' 1) hnc1' hle1 with ⟨w1, hmem1⟩
     have hw1 := k2_03_cands_mem_W hmem1
@@ -729,81 +741,81 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hw0_val : k2_03_W ⟨x1,x0,x0,x0⟩ = 15 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_0_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 15 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x1,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x1,x0,x1,x0⟩ = 21 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_1_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 21 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x1,x0,x1,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x3,x0,x0,x0⟩ = 27 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_2_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 27 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x3,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x5,x0,x0,x0⟩ = 27 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_3_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 27 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x5,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x1,x1,x0,x0⟩ = 27 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_4_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 27 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x1,x1,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x8,x1,x0,x0⟩ = 30 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_5_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 30 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x8,x1,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x8,x0,x1,x0⟩ = 30 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_6_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 30 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x8,x0,x1,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x0,x2,x1,x0⟩ = 30 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_7_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 30 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x0,x2,x1,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x0,x4,x1,x0⟩ = 30 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_8_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 30 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x0,x4,x1,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x0,x8,x1,x0⟩ = 30 := by decide
       rw [hw0_val] at hW0_le_W1 hW_sum_le
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_9_ok hmem1 (by dsimp; omega)
-      simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hchk
+      simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; have : Nat.ble 30 w1 = true := by simp [Nat.ble_eq]; omega; rw [this] at hlt; cases hlt
+      · exfalso; exact absurd (Nat.ble_eq.mpr (by omega)) (by rw [hlt]; decide)
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x0,x8,x1,x0⟩ (G' 1) hok
 
 end NashM5
