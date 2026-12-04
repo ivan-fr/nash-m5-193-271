@@ -146,8 +146,9 @@ lemma k2_12_faceCharge_le (G : Fin 5 → Bits16) (hc2 : G 2 = constTrue16) (hc3 
 
 lemma k2_12_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k2_12_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k2_12_W (G 0) + k2_12_W (G 1) := by
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Nat.add_zero]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
   unfold k2_12_faceCharge5 k2_12_W k2_12_ws0 k2_12_ws1 k2_12_ws2 k2_12_ws3
+  dsimp only
   ring
 
 lemma k2_12_W_sum_le (G : Fin 5 → Bits16) (hc2 : G 2 = constTrue16) (hc3 : G 3 = constTrue16) (hc4 : G 4 = constFalse16) :
@@ -472,7 +473,7 @@ lemma k2_03_sum_charge_and_e5 (G : Fin 5 → Bits16)
     (hc2 : G 2 = constTrue16) (hc3 : G 3 = constTrue16) (hc4 : G 4 = constTrue16) :
     k2_03_W (G 0) + k2_03_W (G 1) ≤ (∑ F : Fin 40, k2_03_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) + 2 * totalE5 G := by
   have hve : 3 * (pop16 (G 0) + pop16 (G 1)) ≤ 2 * totalE5 G := by
-    unfold totalE5; simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Nat.add_zero]
+    unfold totalE5; simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
     unfold vertexDeg; simp only [hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.not_true, Bool.not_false]
     unfold pop16 popN4
     have hodd : ∀ a b : Bool, (if a then 1 else 0) + (if b then 1 else 0) ≤ 2 * e5 ((if a then 1 else 0) + (if b then 1 else 0) + 1 + 1 + 1) := by intro a b; cases a <;> cases b <;> decide
@@ -512,8 +513,9 @@ lemma k2_03_sum_charge_and_e5 (G : Fin 5 → Bits16)
     simp only [Bool.not_not, Bool.not_true, Bool.not_false, ↓reduceIte, Nat.add_zero] at *
     linarith
   have hfc : (∑ F : Fin 40, k2_03_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) + 3 * (pop16 (G 0) + pop16 (G 1)) = k2_03_W (G 0) + k2_03_W (G 1) := by
-    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Nat.add_zero]
+    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.add_zero]
     unfold k2_03_faceCharge5 k2_03_W k2_03_ws0 k2_03_ws1 k2_03_ws2 k2_03_ws3 pop16
+    dsimp only
     ring
   omega
 
