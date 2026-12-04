@@ -233,6 +233,7 @@ private def k2_12_fcP1 (g : Bits16) (F : Fin 40) : ℕ :=
   | 37 => 0
   | 38 => 0
   | _ => 0
+set_option maxHeartbeats 600000 in
 private lemma k2_12_faceCharge5_split (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) :
     k2_12_faceCharge5 g0 g1 g2 g3 g4 F = k2_12_fcP0 g0 F + k2_12_fcP1 g1 F := by
   fin_cases F <;> simp only [k2_12_faceCharge5, k2_12_fcP0, k2_12_fcP1, Nat.add_zero, Nat.zero_add]
@@ -430,7 +431,7 @@ theorem case_k2_12_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_12_cands_sorted k2_12_rep_0_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constFalse16 ⟨xF,xF,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_12_W ⟨x1,x0,x0,x0⟩ = 25 := by decide
@@ -438,7 +439,7 @@ theorem case_k2_12_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_12_cands_sorted k2_12_rep_1_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 25 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 25 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constFalse16 ⟨x1,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_12_W ⟨x3,x0,x0,x0⟩ = 29 := by decide
@@ -446,7 +447,7 @@ theorem case_k2_12_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_12_cands_sorted k2_12_rep_2_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 29 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 29 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constFalse16 ⟨x3,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_12_W ⟨xF,xF,xF,x7⟩ = 30 := by decide
@@ -454,7 +455,7 @@ theorem case_k2_12_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_12_cands_sorted k2_12_rep_3_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constFalse16 ⟨xF,xF,xF,x7⟩ (G' 1) hok
 
 /-! ### Subcase `k2_03` -/
@@ -666,6 +667,7 @@ private def k2_03_fcP1 (g : Bits16) (F : Fin 40) : ℕ :=
   | 37 => 0
   | 38 => 0
   | _ => 0
+set_option maxHeartbeats 600000 in
 private lemma k2_03_faceCharge5_split (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) :
     k2_03_faceCharge5 g0 g1 g2 g3 g4 F = k2_03_fcP0 g0 F + k2_03_fcP1 g1 F := by
   fin_cases F <;> simp only [k2_03_faceCharge5, k2_03_fcP0, k2_03_fcP1, Nat.add_zero, Nat.zero_add]
@@ -694,7 +696,6 @@ lemma k2_03_sum_charge_and_e5 (G : Fin 5 → Bits16)
     unfold vertexDeg pop16 popN4; dsimp only
     simp only [ite_bool_eq_toNat]
     simp only [hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.false_eq_true, ↓reduceIte]
-    dsimp only
     simp only [Bool.not_true, Bool.not_false, Bool.not_not, Bool.toNat_true, Bool.toNat_false, Nat.add_zero, Nat.zero_add]
     have hodd : ∀ a b : Bool, a.toNat + b.toNat ≤ 2 * e5 (a.toNat + b.toNat + 1 + 1 + 1) := by intro a b; cases a <;> cases b <;> decide
     have heven : ∀ a b : Bool, 2 * (a.toNat + b.toNat) ≤ 2 * e5 ((!a).toNat + (!b).toNat) := by intro a b; cases a <;> cases b <;> decide
@@ -948,7 +949,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_0_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x1,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x1,x0,x1,x0⟩ = 21 := by decide
@@ -956,7 +957,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_1_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 21 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 21 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x1,x0,x1,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x3,x0,x0,x0⟩ = 27 := by decide
@@ -964,7 +965,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_2_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 27 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 27 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x3,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x5,x0,x0,x0⟩ = 27 := by decide
@@ -972,7 +973,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_3_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 27 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 27 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x5,x0,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x1,x1,x0,x0⟩ = 27 := by decide
@@ -980,7 +981,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_4_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 27 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 27 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x1,x1,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x8,x1,x0,x0⟩ = 30 := by decide
@@ -988,7 +989,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_5_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x8,x1,x0,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x8,x0,x1,x0⟩ = 30 := by decide
@@ -996,7 +997,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_6_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x8,x0,x1,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x0,x2,x1,x0⟩ = 30 := by decide
@@ -1004,7 +1005,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_7_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x0,x2,x1,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x0,x4,x1,x0⟩ = 30 := by decide
@@ -1012,7 +1013,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_8_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x0,x4,x1,x0⟩ (G' 1) hok
     · rw [hG'0] at hW0_le_W1 hW_sum_le ⊢
       have hw0_val : k2_03_W ⟨x0,x8,x1,x0⟩ = 30 := by decide
@@ -1020,7 +1021,7 @@ theorem case_k2_03_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk := checkAllSorted_sound k2_03_cands_sorted k2_03_rep_9_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk
       rcases hchk with hlt | hok
-      · exfalso; dsimp only at hlt; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
+      · exfalso; have hle_t : Nat.ble 30 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt; cases hlt
       · exact checkPairK2_sound constTrue16 constTrue16 constTrue16 ⟨x0,x8,x1,x0⟩ (G' 1) hok
 
 end NashM5

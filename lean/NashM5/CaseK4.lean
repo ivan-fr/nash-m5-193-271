@@ -299,6 +299,7 @@ private def k4_10_fcP3 (g : Bits16) (F : Fin 40) : ℕ :=
   | 37 => sq1c true g.q2.a g.q2.b g.q2.c g.q2.d
   | 38 => sq1c true g.q1.a g.q1.b g.q1.c g.q1.d
   | _ => sq1c true g.q3.a g.q3.b g.q3.c g.q3.d
+set_option maxHeartbeats 600000 in
 private lemma k4_10_faceCharge5_split (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) :
     k4_10_faceCharge5 g0 g1 g2 g3 g4 F = k4_10_fcP0 g0 F + k4_10_fcP1 g1 F + k4_10_fcP2 g2 F + k4_10_fcP3 g3 F := by
   fin_cases F <;> simp only [k4_10_faceCharge5, k4_10_fcP0, k4_10_fcP1, k4_10_fcP2, k4_10_fcP3, Nat.add_zero, Nat.zero_add]
@@ -742,7 +743,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_0_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨x1,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨x1,x0,x0,x0⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨x1,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨x1,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1); rw [hw0_val, ← hw1]; exact this
@@ -755,7 +756,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨x1,x0,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨x1,x0,x0,x0⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨x1,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨x1,x0,x0,x0⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨x1,x0,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -767,7 +768,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨x1,x0,x0,x0⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨xF,xF,x0,x0⟩ = 12 := by decide
@@ -775,7 +776,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_1_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨xF,xF,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨xF,xF,x0,x0⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨xF,xF,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨xF,xF,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1); rw [hw0_val, ← hw1]; exact this
@@ -788,7 +789,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨xF,xF,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨xF,xF,x0,x0⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨xF,xF,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨xF,xF,x0,x0⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨xF,xF,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -800,7 +801,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨xF,xF,x0,x0⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨xF,x0,xF,x0⟩ = 12 := by decide
@@ -808,7 +809,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_2_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨xF,x0,xF,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨xF,x0,xF,x0⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨xF,x0,xF,x0⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨xF,x0,xF,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1); rw [hw0_val, ← hw1]; exact this
@@ -821,7 +822,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨xF,x0,xF,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨xF,x0,xF,x0⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨xF,x0,xF,x0⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨xF,x0,xF,x0⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨xF,x0,xF,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -833,7 +834,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨xF,x0,xF,x0⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨x3,x3,x3,x3⟩ = 12 := by decide
@@ -841,7 +842,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_3_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨x3,x3,x3,x3⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨x3,x3,x3,x3⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨x3,x3,x3,x3⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨x3,x3,x3,x3⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1); rw [hw0_val, ← hw1]; exact this
@@ -854,7 +855,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨x3,x3,x3,x3⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨x3,x3,x3,x3⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨x3,x3,x3,x3⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨x3,x3,x3,x3⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨x3,x3,x3,x3⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -866,7 +867,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨x3,x3,x3,x3⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨x5,x5,x5,x5⟩ = 12 := by decide
@@ -874,7 +875,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_4_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 12 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨x5,x5,x5,x5⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨x5,x5,x5,x5⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨x5,x5,x5,x5⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨x5,x5,x5,x5⟩ (G' 1) constFalse16 constFalse16) k4F01 (12 + w1); rw [hw0_val, ← hw1]; exact this
@@ -887,7 +888,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨x5,x5,x5,x5⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨x5,x5,x5,x5⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨x5,x5,x5,x5⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨x5,x5,x5,x5⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨x5,x5,x5,x5⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -899,7 +900,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨x5,x5,x5,x5⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨x3,x0,x0,x0⟩ = 15 := by decide
@@ -907,7 +908,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_5_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨x3,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨x3,x0,x0,x0⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨x3,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨x3,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1); rw [hw0_val, ← hw1]; exact this
@@ -920,7 +921,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨x3,x0,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨x3,x0,x0,x0⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨x3,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨x3,x0,x0,x0⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨x3,x0,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -932,7 +933,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨x3,x0,x0,x0⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨x5,x0,x0,x0⟩ = 15 := by decide
@@ -940,7 +941,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_6_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨x5,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨x5,x0,x0,x0⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨x5,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨x5,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1); rw [hw0_val, ← hw1]; exact this
@@ -953,7 +954,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨x5,x0,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨x5,x0,x0,x0⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨x5,x0,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨x5,x0,x0,x0⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨x5,x0,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -965,7 +966,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨x5,x0,x0,x0⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨x1,x1,x0,x0⟩ = 15 := by decide
@@ -973,7 +974,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_7_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨x1,x1,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨x1,x1,x0,x0⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨x1,x1,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨x1,x1,x0,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1); rw [hw0_val, ← hw1]; exact this
@@ -986,7 +987,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨x1,x1,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨x1,x1,x0,x0⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨x1,x1,x0,x0⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨x1,x1,x0,x0⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨x1,x1,x0,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -998,7 +999,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨x1,x1,x0,x0⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨x1,x0,x1,x0⟩ = 15 := by decide
@@ -1006,7 +1007,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_8_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨x1,x0,x1,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨x1,x0,x1,x0⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨x1,x0,x1,x0⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨x1,x0,x1,x0⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1); rw [hw0_val, ← hw1]; exact this
@@ -1019,7 +1020,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨x1,x0,x1,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨x1,x0,x1,x0⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨x1,x0,x1,x0⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨x1,x0,x1,x0⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨x1,x0,x1,x0⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -1031,7 +1032,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨x1,x0,x1,x0⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨xF,xF,xF,x3⟩ = 15 := by decide
@@ -1039,7 +1040,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_9_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨xF,xF,xF,x3⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨xF,xF,xF,x3⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨xF,xF,xF,x3⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨xF,xF,xF,x3⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1); rw [hw0_val, ← hw1]; exact this
@@ -1052,7 +1053,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨xF,xF,xF,x3⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨xF,xF,xF,x3⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨xF,xF,xF,x3⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨xF,xF,xF,x3⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨xF,xF,xF,x3⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -1064,7 +1065,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨xF,xF,xF,x3⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
     · rw [hG'0] at h01' hsum' ⊢
       have hw0_val : k4_10_W ⟨xF,xF,xF,x7⟩ = 15 := by decide
@@ -1072,7 +1073,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
       have hchk1 := checkAllSorted_sound k4_10_cands_sorted k4_10_rep_10_ok hmem1 (by dsimp; omega)
       simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk1
       rcases hchk1 with hlt1 | hok1
-      · exfalso; dsimp only at hlt1; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
+      · exfalso; have hle_t : Nat.ble 15 w1 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt1; cases hlt1
       · set lb2 := accSurplusTo (61 - 2 * w1) (k4_surp ⟨xF,xF,xF,x7⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1)
         have hlb2_le : lb2 ≤ k4_10_W ⟨xF,xF,xF,x7⟩ + k4_10_W (G' 1) + (k4F01.map (k4_surp ⟨xF,xF,xF,x7⟩ (G' 1) constFalse16 constFalse16)).sum := by
           have := accSurplusTo_le (61 - 2 * w1) (k4_surp ⟨xF,xF,xF,x7⟩ (G' 1) constFalse16 constFalse16) k4F01 (15 + w1); rw [hw0_val, ← hw1]; exact this
@@ -1085,7 +1086,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
           · have hchk2 := checkAllSorted_sound k4_10_cands_sorted hok2 hmem2 (by dsimp; omega)
             simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk2
             rcases hchk2 with hlt2 | hok3
-            · exfalso; dsimp only at hlt2; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
+            · exfalso; have hle_t : Nat.ble w1 w2 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt2; cases hlt2
             · set lb3 := accSurplusTo (61 - w2) (k4_surp ⟨xF,xF,xF,x7⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2)
               have hlb3_le : lb3 ≤ k4_10_W ⟨xF,xF,xF,x7⟩ + k4_10_W (G' 1) + k4_10_W (G' 2) + (k4F01.map (k4_surp ⟨xF,xF,xF,x7⟩ (G' 1) constFalse16 constFalse16)).sum + (k4F012.map (k4_surp ⟨xF,xF,xF,x7⟩ (G' 1) (G' 2) constFalse16)).sum := by
                 have := accSurplusTo_le (61 - w2) (k4_surp ⟨xF,xF,xF,x7⟩ (G' 1) (G' 2) constFalse16) k4F012 (lb2 + w2); omega
@@ -1097,7 +1098,7 @@ theorem case_k4_10_defect_ge_31 (G : Fin 5 → Bits16)
                 · have hchk3 := checkAllSorted_sound k4_10_cands_sorted hok4 hmem3 (by dsimp; omega)
                   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hchk3
                   rcases hchk3 with hlt3 | hok5
-                  · exfalso; dsimp only at hlt3; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
+                  · exfalso; have hle_t : Nat.ble w2 w3 = true := Nat.ble_eq.mpr (by omega); rw [hle_t] at hlt3; cases hlt3
                   · exact k4_10_checkQuad_sound ⟨xF,xF,xF,x7⟩ (G' 1) (G' 2) (G' 3) (lb3 + w3) (by omega) hok5
 
 end NashM5

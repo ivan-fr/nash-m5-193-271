@@ -54,7 +54,8 @@ private lemma checkSingleK0 (g0 g1 g2 g3 g4 : Bits16)
     simpa [mkG5] using totalSMin5_eq (mkG5 g0 g1 g2 g3 g4)
   have he : totalE5_5 g0 g1 g2 g3 g4 = totalE5 (mkG5 g0 g1 g2 g3 g4) := by
     simpa [mkG5] using totalE5_5_eq (mkG5 g0 g1 g2 g3 g4)
-  dsimp only at h; simp only [Bool.or_eq_true, Nat.ble_eq] at h
+  try dsimp only at h
+  simp only [Bool.or_eq_true, Nat.ble_eq] at h
   unfold totalCoupledDefect
   rcases h with h1 | h2 <;> omega
 
@@ -77,7 +78,6 @@ theorem case_k1_04_Q5 (G : Fin 5 → Bits16)
     unfold vertexDeg; dsimp only
     simp only [ite_bool_eq_toNat]
     simp only [hc1, hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.false_eq_true, ↓reduceIte]
-    dsimp only
     simp only [Bool.not_true, Bool.not_false, Bool.not_not, Bool.toNat_true, Bool.toNat_false, Nat.add_zero, Nat.zero_add]
     have hpair : ∀ a : Bool, e5 (!a).toNat + e5 (a.toNat + 1 + 1 + 1 + 1) = 3 := by
       intro a; cases a <;> decide
@@ -261,6 +261,7 @@ private def k1_13_fcP0 (g : Bits16) (F : Fin 40) : ℕ :=
   | 37 => 0
   | 38 => 0
   | _ => 0
+set_option maxHeartbeats 600000 in
 private lemma k1_13_faceCharge5_split (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) :
     k1_13_faceCharge5 g0 g1 g2 g3 g4 F = k1_13_fcP0 g0 F := by
   fin_cases F <;> simp only [k1_13_faceCharge5, k1_13_fcP0, Nat.add_zero, Nat.zero_add]
@@ -534,6 +535,7 @@ private def k1_22_fcP0 (g : Bits16) (F : Fin 40) : ℕ :=
   | 37 => 0
   | 38 => 0
   | _ => 0
+set_option maxHeartbeats 600000 in
 private lemma k1_22_faceCharge5_split (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) :
     k1_22_faceCharge5 g0 g1 g2 g3 g4 F = k1_22_fcP0 g0 F := by
   fin_cases F <;> simp only [k1_22_faceCharge5, k1_22_fcP0, Nat.add_zero, Nat.zero_add]
@@ -888,6 +890,7 @@ private def cUniv2_fcP4 (g : Bits16) (F : Fin 40) : ℕ :=
   | 38 => sqUniv2 g.q1.a g.q1.b g.q1.c g.q1.d
   | _ => sqUniv2 g.q3.a g.q3.b g.q3.c g.q3.d
 
+set_option maxHeartbeats 800000 in
 private lemma cUniv2_face_split (G : Fin 5 → Bits16) (F : Fin 40) :
     cUniv2Pat (facePat G F).val =
       cUniv2_fcP0 (G 0) F + cUniv2_fcP1 (G 1) F + cUniv2_fcP2 (G 2) F + cUniv2_fcP3 (G 3) F + cUniv2_fcP4 (G 4) F := by
@@ -895,7 +898,6 @@ private lemma cUniv2_face_split (G : Fin 5 → Bits16) (F : Fin 40) :
   fin_cases F <;> (
     simp only [faceRawBits, cUniv2_fcP0, cUniv2_fcP1, cUniv2_fcP2, cUniv2_fcP3, cUniv2_fcP4,
       Bits16.toRaw, N4.xorPar, Bool.false_eq_true, ↓reduceIte]
-    dsimp only
     simp only [Bool.not_not, sqUniv2_not, Nat.add_zero, Nat.zero_add]
   )
 
