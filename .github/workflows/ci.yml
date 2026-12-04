@@ -45,7 +45,7 @@ jobs:
           set -o pipefail
           lake exe cache get
           lake build NashM5 | tee /tmp/lean_build.log
-      - name: Strict axiom audit (26 theorems, standard axioms only)
+      - name: Strict axiom audit (38 theorems, standard axioms only)
         working-directory: lean
         run: |
           lake env lean NashM5.lean 2>&1 | tee /tmp/axioms.log
@@ -56,6 +56,7 @@ jobs:
           expected = {
               "NashM5.lower_bound_193",
               "NashM5.lower_bound_193_nash",
+              "NashM5.lower_bound_mu3_9",
               "NashM5.q3_all_4096_verified",
               "NashM5.q3_typeA_typeB_counts",
               "NashM5.sMinQ3_le_slack",
@@ -75,8 +76,19 @@ jobs:
               "NashM5.case_k1_04_vertex_excess",
               "NashM5.case_k1_13_defect_ge_31",
               "NashM5.case_k1_22_defect_ge_31",
+              "NashM5.parallel_triple_coupling_le_sum_slack",
+              "NashM5.maxCouplingBonus_le_sum_slack",
+              "NashM5.case_k2_12_defect_ge_31",
+              "NashM5.case_k2_03_defect_ge_31",
+              "NashM5.case_k3_11_defect_ge_31",
+              "NashM5.case_k3_20_defect_ge_31",
+              "NashM5.case_k4_10_defect_ge_31",
+              "NashM5.q5_coupled_defect_ge_31",
+              "NashM5.q5_valid_defect_ge_36",
+              "NashM5.mu5_le_271_master",
               "NashM5.em_nonneg",
               "NashM5.vandermonde_defect_lift",
+              "NashM5.vandermonde_lift_from_valid_q5",
               "NashM5.vandermonde_delta_even",
               "NashM5.vandermonde_delta_odd",
               "NashM5.concrete_upper_bounds",
