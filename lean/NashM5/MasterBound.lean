@@ -962,6 +962,7 @@ lemma sum_cUniv2_eq_sum_W2_univ (G : Fin 5 → Bits16) :
   rw [sum_fin5]
   simp only [cUniv2_face_split, Finset.sum_add_distrib,
     cUniv2_sum_fcP0, cUniv2_sum_fcP1, cUniv2_sum_fcP2, cUniv2_sum_fcP3, cUniv2_sum_fcP4]
+  rfl
 
 theorem case_k5_Q5 (G : Fin 5 → Bits16) (hnc : ∀ p : Fin 5, isConst16 (G p) = false) :
     31 ≤ totalCoupledDefect G := by
@@ -1010,21 +1011,37 @@ private def bv34 : Bool × Bool × Bool × Bool × Bool → Bool × Bool × Bool
   | (a,b,c,d,e) => let (d',e') := bSwap d e; (a,b,c,d',e')
 
 private lemma totalCoupledDefect_ncSwap01 (G : Fin 5 → Bits16) : totalCoupledDefect (ncSwap01 G) = totalCoupledDefect G := by
-  unfold ncSwap01; split_ifs; · exact totalCoupledDefect_b5Swap01 G; · rfl
+  unfold ncSwap01; split_ifs
+  · exact totalCoupledDefect_b5Swap01 G
+  · rfl
 private lemma ncVec_ncSwap01 (G : Fin 5 → Bits16) : ncVec (ncSwap01 G) = bv01 (ncVec G) := by
-  unfold ncVec ncSwap01 bv01 bSwap; split_ifs <;> simp [b5Swap01, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
+  by_cases h : (isConst16 (G 0) && !isConst16 (G 1)) = true
+  · simp only [ncVec, ncSwap01, bv01, bSwap, h, ↓reduceIte, b5Swap01, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
+  · simp only [ncVec, ncSwap01, bv01, bSwap, h, ↓reduceIte]
 private lemma totalCoupledDefect_ncSwap12 (G : Fin 5 → Bits16) : totalCoupledDefect (ncSwap12 G) = totalCoupledDefect G := by
-  unfold ncSwap12; split_ifs; · exact totalCoupledDefect_b5Swap12 G; · rfl
+  unfold ncSwap12; split_ifs
+  · exact totalCoupledDefect_b5Swap12 G
+  · rfl
 private lemma ncVec_ncSwap12 (G : Fin 5 → Bits16) : ncVec (ncSwap12 G) = bv12 (ncVec G) := by
-  unfold ncVec ncSwap12 bv12 bSwap; split_ifs <;> simp [b5Swap12, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
+  by_cases h : (isConst16 (G 1) && !isConst16 (G 2)) = true
+  · simp only [ncVec, ncSwap12, bv12, bSwap, h, ↓reduceIte, b5Swap12, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
+  · simp only [ncVec, ncSwap12, bv12, bSwap, h, ↓reduceIte]
 private lemma totalCoupledDefect_ncSwap23 (G : Fin 5 → Bits16) : totalCoupledDefect (ncSwap23 G) = totalCoupledDefect G := by
-  unfold ncSwap23; split_ifs; · exact totalCoupledDefect_b5Swap23 G; · rfl
+  unfold ncSwap23; split_ifs
+  · exact totalCoupledDefect_b5Swap23 G
+  · rfl
 private lemma ncVec_ncSwap23 (G : Fin 5 → Bits16) : ncVec (ncSwap23 G) = bv23 (ncVec G) := by
-  unfold ncVec ncSwap23 bv23 bSwap; split_ifs <;> simp [b5Swap23, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
+  by_cases h : (isConst16 (G 2) && !isConst16 (G 3)) = true
+  · simp only [ncVec, ncSwap23, bv23, bSwap, h, ↓reduceIte, b5Swap23, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
+  · simp only [ncVec, ncSwap23, bv23, bSwap, h, ↓reduceIte]
 private lemma totalCoupledDefect_ncSwap34 (G : Fin 5 → Bits16) : totalCoupledDefect (ncSwap34 G) = totalCoupledDefect G := by
-  unfold ncSwap34; split_ifs; · exact totalCoupledDefect_b5Swap34 G; · rfl
+  unfold ncSwap34; split_ifs
+  · exact totalCoupledDefect_b5Swap34 G
+  · rfl
 private lemma ncVec_ncSwap34 (G : Fin 5 → Bits16) : ncVec (ncSwap34 G) = bv34 (ncVec G) := by
-  unfold ncVec ncSwap34 bv34 bSwap; split_ifs <;> simp [b5Swap34, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
+  by_cases h : (isConst16 (G 3) && !isConst16 (G 4)) = true
+  · simp only [ncVec, ncSwap34, bv34, bSwap, h, ↓reduceIte, b5Swap34, isConst16_swapOpp01, isConst16_swapOpp12, isConst16_swapOpp23]
+  · simp only [ncVec, ncSwap34, bv34, bSwap, h, ↓reduceIte]
 
 private def ncSort (G : Fin 5 → Bits16) : Fin 5 → Bits16 :=
   ncSwap01 (ncSwap12 (ncSwap01 (ncSwap23 (ncSwap12 (ncSwap01 (ncSwap34 (ncSwap23 (ncSwap12 (ncSwap01 G)))))))))
@@ -1078,10 +1095,7 @@ private lemma sort3_W (W : Bits16 → ℕ) (hsw : ∀ g, W (swapOpp01 g) = W g)
     intro H a0 a1 a2 a3 a4; dsimp only [s01]; split_ifs with h
     · exact ⟨rfl, a0, a1, a2, a3, a4, h, (min_eq_left h).symm, (max_eq_right h).symm, rfl⟩
     · refine ⟨totalCoupledDefect_b5Swap01 H, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      all_goals simp [b5Swap01, a0, a1, a2, a3, a4, isConst16_swapOpp01, hc3_01, hc4_01, hsw]
-      · omega
-      · rw [min_eq_right (by omega)]
-      · rw [max_eq_left (by omega)]
+      all_goals (simp [b5Swap01, a0, a1, a2, a3, a4, isConst16_swapOpp01, hc3_01, hc4_01, hsw]; try omega)
   have hs12 : ∀ H, isConst16 (H 0) = false → isConst16 (H 1) = false → isConst16 (H 2) = false → H 3 = c3 → H 4 = c4 →
       totalCoupledDefect (s12 H) = totalCoupledDefect H ∧
       isConst16 (s12 H 0) = false ∧ isConst16 (s12 H 1) = false ∧ isConst16 (s12 H 2) = false ∧
@@ -1090,10 +1104,7 @@ private lemma sort3_W (W : Bits16 → ℕ) (hsw : ∀ g, W (swapOpp01 g) = W g)
     intro H a0 a1 a2 a3 a4; dsimp only [s12]; split_ifs with h
     · exact ⟨rfl, a0, a1, a2, a3, a4, h, rfl, (min_eq_left h).symm, (max_eq_right h).symm⟩
     · refine ⟨totalCoupledDefect_b5Swap12 H, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      all_goals simp [b5Swap12, a0, a1, a2, a3, a4, isConst16_swapOpp01, hc3_12, hc4_12, hsw]
-      · omega
-      · rw [min_eq_right (by omega)]
-      · rw [max_eq_left (by omega)]
+      all_goals (simp [b5Swap12, a0, a1, a2, a3, a4, isConst16_swapOpp01, hc3_12, hc4_12, hsw]; try omega)
   have p1 := hs01 G h0 h1 h2 hc3 hc4
   have p2 := hs12 (s01 G) p1.2.1 p1.2.2.1 p1.2.2.2.1 p1.2.2.2.2.1 p1.2.2.2.2.2.1
   have p3 := hs01 (s12 (s01 G)) p2.2.1 p2.2.2.1 p2.2.2.2.1 p2.2.2.2.2.1 p2.2.2.2.2.2.1
@@ -1107,40 +1118,33 @@ private lemma sort4_W (G : Fin 5 → Bits16)
       isConst16 (G' 0) = false ∧ isConst16 (G' 1) = false ∧
       isConst16 (G' 2) = false ∧ isConst16 (G' 3) = false ∧ G' 4 = constTrue16 ∧
       k4_10_W (G' 0) ≤ k4_10_W (G' 1) ∧ k4_10_W (G' 1) ≤ k4_10_W (G' 2) ∧ k4_10_W (G' 2) ≤ k4_10_W (G' 3) := by
-  let W := k4_10_W
-  let s01 (H : Fin 5 → Bits16) := if W (H 0) ≤ W (H 1) then H else b5Swap01 H
-  let s12 (H : Fin 5 → Bits16) := if W (H 1) ≤ W (H 2) then H else b5Swap12 H
-  let s23 (H : Fin 5 → Bits16) := if W (H 2) ≤ W (H 3) then H else b5Swap23 H
+  let s01 (H : Fin 5 → Bits16) := if k4_10_W (H 0) ≤ k4_10_W (H 1) then H else b5Swap01 H
+  let s12 (H : Fin 5 → Bits16) := if k4_10_W (H 1) ≤ k4_10_W (H 2) then H else b5Swap12 H
+  let s23 (H : Fin 5 → Bits16) := if k4_10_W (H 2) ≤ k4_10_W (H 3) then H else b5Swap23 H
   have hs01 : ∀ H, isConst16 (H 0) = false → isConst16 (H 1) = false → isConst16 (H 2) = false → isConst16 (H 3) = false → H 4 = constTrue16 →
       totalCoupledDefect (s01 H) = totalCoupledDefect H ∧
       isConst16 (s01 H 0) = false ∧ isConst16 (s01 H 1) = false ∧ isConst16 (s01 H 2) = false ∧ isConst16 (s01 H 3) = false ∧ s01 H 4 = constTrue16 ∧
-      W (s01 H 0) = min (W (H 0)) (W (H 1)) ∧ W (s01 H 1) = max (W (H 0)) (W (H 1)) ∧ W (s01 H 2) = W (H 2) ∧ W (s01 H 3) = W (H 3) := by
+      k4_10_W (s01 H 0) = min (k4_10_W (H 0)) (k4_10_W (H 1)) ∧ k4_10_W (s01 H 1) = max (k4_10_W (H 0)) (k4_10_W (H 1)) ∧ k4_10_W (s01 H 2) = k4_10_W (H 2) ∧ k4_10_W (s01 H 3) = k4_10_W (H 3) := by
     intro H a0 a1 a2 a3 a4; dsimp only [s01]; split_ifs with h
     · exact ⟨rfl, a0, a1, a2, a3, a4, (min_eq_left h).symm, (max_eq_right h).symm, rfl, rfl⟩
     · refine ⟨totalCoupledDefect_b5Swap01 H, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      all_goals simp [W, b5Swap01, a0, a1, a2, a3, a4, isConst16_swapOpp01, swapOpp01_constTrue, k4_10_W_swapOpp01]
-      · rw [min_eq_right (by omega)]
-      · rw [max_eq_left (by omega)]
+      all_goals (simp [b5Swap01, a0, a1, a2, a3, a4, isConst16_swapOpp01, swapOpp01_constTrue, k4_10_W_swapOpp01]; try omega)
   have hs12 : ∀ H, isConst16 (H 0) = false → isConst16 (H 1) = false → isConst16 (H 2) = false → isConst16 (H 3) = false → H 4 = constTrue16 →
       totalCoupledDefect (s12 H) = totalCoupledDefect H ∧
       isConst16 (s12 H 0) = false ∧ isConst16 (s12 H 1) = false ∧ isConst16 (s12 H 2) = false ∧ isConst16 (s12 H 3) = false ∧ s12 H 4 = constTrue16 ∧
-      W (s12 H 0) = W (H 0) ∧ W (s12 H 1) = min (W (H 1)) (W (H 2)) ∧ W (s12 H 2) = max (W (H 1)) (W (H 2)) ∧ W (s12 H 3) = W (H 3) := by
+      k4_10_W (s12 H 0) = k4_10_W (H 0) ∧ k4_10_W (s12 H 1) = min (k4_10_W (H 1)) (k4_10_W (H 2)) ∧ k4_10_W (s12 H 2) = max (k4_10_W (H 1)) (k4_10_W (H 2)) ∧ k4_10_W (s12 H 3) = k4_10_W (H 3) := by
     intro H a0 a1 a2 a3 a4; dsimp only [s12]; split_ifs with h
     · exact ⟨rfl, a0, a1, a2, a3, a4, rfl, (min_eq_left h).symm, (max_eq_right h).symm, rfl⟩
     · refine ⟨totalCoupledDefect_b5Swap12 H, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      all_goals simp [W, b5Swap12, a0, a1, a2, a3, a4, isConst16_swapOpp01, isConst16_swapOpp12, swapOpp12_constTrue, k4_10_W_swapOpp01, k4_10_W_swapOpp12]
-      · rw [min_eq_right (by omega)]
-      · rw [max_eq_left (by omega)]
+      all_goals (simp [b5Swap12, a0, a1, a2, a3, a4, isConst16_swapOpp01, isConst16_swapOpp12, swapOpp12_constTrue, k4_10_W_swapOpp01, k4_10_W_swapOpp12]; try omega)
   have hs23 : ∀ H, isConst16 (H 0) = false → isConst16 (H 1) = false → isConst16 (H 2) = false → isConst16 (H 3) = false → H 4 = constTrue16 →
       totalCoupledDefect (s23 H) = totalCoupledDefect H ∧
       isConst16 (s23 H 0) = false ∧ isConst16 (s23 H 1) = false ∧ isConst16 (s23 H 2) = false ∧ isConst16 (s23 H 3) = false ∧ s23 H 4 = constTrue16 ∧
-      W (s23 H 0) = W (H 0) ∧ W (s23 H 1) = W (H 1) ∧ W (s23 H 2) = min (W (H 2)) (W (H 3)) ∧ W (s23 H 3) = max (W (H 2)) (W (H 3)) := by
+      k4_10_W (s23 H 0) = k4_10_W (H 0) ∧ k4_10_W (s23 H 1) = k4_10_W (H 1) ∧ k4_10_W (s23 H 2) = min (k4_10_W (H 2)) (k4_10_W (H 3)) ∧ k4_10_W (s23 H 3) = max (k4_10_W (H 2)) (k4_10_W (H 3)) := by
     intro H a0 a1 a2 a3 a4; dsimp only [s23]; split_ifs with h
     · exact ⟨rfl, a0, a1, a2, a3, a4, rfl, rfl, (min_eq_left h).symm, (max_eq_right h).symm⟩
     · refine ⟨totalCoupledDefect_b5Swap23 H, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      all_goals simp [W, b5Swap23, a0, a1, a2, a3, a4, isConst16_swapOpp12, swapOpp23_constTrue, k4_10_W_swapOpp12]
-      · rw [min_eq_right (by omega)]
-      · rw [max_eq_left (by omega)]
+      all_goals (simp [b5Swap23, a0, a1, a2, a3, a4, isConst16_swapOpp12, swapOpp23_constTrue, k4_10_W_swapOpp12]; try omega)
   have p1 := hs01 G h0 h1 h2 h3 hc4
   have p2 := hs12 _ p1.2.1 p1.2.2.1 p1.2.2.2.1 p1.2.2.2.2.1 p1.2.2.2.2.2.1
   have p3 := hs23 _ p2.2.1 p2.2.2.1 p2.2.2.2.1 p2.2.2.2.2.1 p2.2.2.2.2.2.1
@@ -1169,6 +1173,7 @@ private lemma b5Flip0_const (g : Bits16) :
 /-- **Unconditional `Q_5` Coupled-Defect Theorem:**
     For EVERY 5-player parity-twisted sign table `G : Fin 5 → Bits16` (all `2^80` sign tables),
     `totalSMin G + totalE5 G + maxCouplingBonus G ≥ 31`. -/
+set_option maxHeartbeats 1200000 in
 theorem q5_coupled_defect_ge_31 (G : Fin 5 → Bits16) : 31 ≤ totalCoupledDefect G := by
   rw [← totalCoupledDefect_ncSort G]
   set H := ncSort G
@@ -1179,7 +1184,10 @@ theorem q5_coupled_defect_ge_31 (G : Fin 5 → Bits16) : 31 ≤ totalCoupledDefe
   rcases hv with ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩ | ⟨h0, h1, h2, h3, h4⟩
   · -- Case k = 0: all 5 players constant (32 combinations, all reduce to 0+5, 1+4, or 2+3)
     have hconst : ∀ g : Bits16, isConst16 g = true → ∃ b : Bool, g = if b then constTrue16 else constFalse16 := by
-      intro g h; rcases (isConst16_true_iff g).mp h with rfl | rfl; · exact ⟨false, rfl⟩; · exact ⟨true, rfl⟩
+      intro g h
+      rcases (isConst16_true_iff g).mp h with rfl | rfl
+      · exact ⟨false, rfl⟩
+      · exact ⟨true, rfl⟩
     have h32 : ∀ a b c d e : Bool,
         31 ≤ totalCoupledDefect (mkG5 (if a then constTrue16 else constFalse16)
           (if b then constTrue16 else constFalse16) (if c then constTrue16 else constFalse16)
@@ -1325,9 +1333,12 @@ theorem q5_coupled_defect_ge_31 (G : Fin 5 → Bits16) : 31 ≤ totalCoupledDefe
       · exact hbase b1 b2 b3 b4 X x0 x1 x2 x3 x4 hc
       · obtain ⟨heq, y0, y1, y2, y3, y4⟩ := hflip X b1 b2 b3 b4 x0 x1 x2 x3 x4
         rw [← heq]
-        exact hbase (!b1) (!b2) (!b3) (!b4) (b5Flip0 X) y0 y1 y2 y3 y4 (by cases b1 <;> cases b2 <;> cases b3 <;> cases b4 <;> simp_all)
+        exact hbase (!b1) (!b2) (!b3) (!b4) (b5Flip0 X) y0 y1 y2 y3 y4 (by revert hc; cases b1 <;> cases b2 <;> cases b3 <;> cases b4 <;> decide)
     have hconst : ∀ g : Bits16, isConst16 g = true → ∃ b : Bool, g = if b then constTrue16 else constFalse16 := by
-      intro g h; rcases (isConst16_true_iff g).mp h with rfl | rfl; · exact ⟨false, rfl⟩; · exact ⟨true, rfl⟩
+      intro g h
+      rcases (isConst16_true_iff g).mp h with rfl | rfl
+      · exact ⟨false, rfl⟩
+      · exact ⟨true, rfl⟩
     rcases hconst (H 1) h1 with ⟨b1, hb1⟩; rcases hconst (H 2) h2 with ⟨b2, hb2⟩
     rcases hconst (H 3) h3 with ⟨b3, hb3⟩; rcases hconst (H 4) h4 with ⟨b4, hb4⟩
     exact hk1_all b1 b2 b3 b4 H h0 hb1 hb2 hb3 hb4
@@ -1464,7 +1475,7 @@ theorem vandermonde_lift_from_valid_q5 {V F5 : Type*} [Fintype V] [Fintype F5] (
       apply Finset.sum_le_sum; intro Q _
       exact_mod_cast (q5_valid_defect_ge_36 (G5 Q) (has2M5 Q) (n3F5 Q) (sF5 Q) (hvalid5 Q)).1
     simp only [Finset.sum_const, Finset.card_univ, hcardF5, nsmul_eq_mul] at hge
-    push_cast at hge
+    push_cast at hge ⊢
     linarith
   exact vandermonde_defect_lift m hm d hd_le hcardV hsum_d sum_s_m h5face
 
