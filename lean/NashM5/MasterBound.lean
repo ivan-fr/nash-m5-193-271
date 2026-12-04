@@ -47,13 +47,16 @@ lemma k4_10_W_swapOpp12 (g : Bits16) : k4_10_W (swapOpp12 g) = k4_10_W g := by
 /-! ### 2. Case `k = 0` (`0+5`, `1+4`, `2+3`) -/
 
 private lemma checkSingleK0 (g0 g1 g2 g3 g4 : Bits16)
-    (h : Nat.ble 31 (totalSMin5 g0 g1 g2 g3 g4 + totalE5_5 g0 g1 g2 g3 g4 + maxCouplingBonus (mkG5 g0 g1 g2 g3 g4)) = true) :
+    (h : (let s := totalSMin5 g0 g1 g2 g3 g4; let e := totalE5_5 g0 g1 g2 g3 g4;
+      Nat.ble 31 (s + e) || Nat.ble 31 (s + e + maxCouplingBonus (mkG5 g0 g1 g2 g3 g4))) = true) :
     31 ≤ totalCoupledDefect (mkG5 g0 g1 g2 g3 g4) := by
   have hs : totalSMin5 g0 g1 g2 g3 g4 = totalSMin (mkG5 g0 g1 g2 g3 g4) := by
     simpa [mkG5] using totalSMin5_eq (mkG5 g0 g1 g2 g3 g4)
   have he : totalE5_5 g0 g1 g2 g3 g4 = totalE5 (mkG5 g0 g1 g2 g3 g4) := by
     simpa [mkG5] using totalE5_5_eq (mkG5 g0 g1 g2 g3 g4)
-  simp only [Nat.ble_eq] at h; unfold totalCoupledDefect; omega
+  dsimp only at h; simp only [Bool.or_eq_true, Nat.ble_eq] at h
+  unfold totalCoupledDefect
+  rcases h with h1 | h2 <;> omega
 
 lemma case_k0_05_defect_ge_31 : 31 ≤ totalCoupledDefect (mkG5 constTrue16 constTrue16 constTrue16 constTrue16 constTrue16) :=
   checkSingleK0 _ _ _ _ _ (by decide)
@@ -73,7 +76,9 @@ theorem case_k1_04_Q5 (G : Fin 5 → Bits16)
     unfold totalE5; rw [sum_fin32]
     unfold vertexDeg; dsimp only
     simp only [ite_bool_eq_toNat]
-    simp only [hc1, hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.not_true, Bool.not_false, Bool.toNat_true, Bool.toNat_false, Nat.add_zero]
+    simp only [hc1, hc2, hc3, hc4, constTrue16, Bits16.toRaw, N4.xorPar, xF, Bool.false_eq_true, ↓reduceIte]
+    dsimp only
+    simp only [Bool.not_true, Bool.not_false, Bool.not_not, Bool.toNat_true, Bool.toNat_false, Nat.add_zero, Nat.zero_add]
     have hpair : ∀ a : Bool, e5 (!a).toNat + e5 (a.toNat + 1 + 1 + 1 + 1) = 3 := by
       intro a; cases a <;> decide
     have hu0 := hpair (G 0).q0.a
@@ -92,7 +97,6 @@ theorem case_k1_04_Q5 (G : Fin 5 → Bits16)
     have hu13 := hpair (G 0).q3.b
     have hu14 := hpair (G 0).q3.c
     have hu15 := hpair (G 0).q3.d
-    (try simp only [Bool.not_not] at *)
     linarith
   unfold totalCoupledDefect; omega
 
@@ -215,13 +219,62 @@ lemma k1_13_faceCharge_le (G : Fin 5 → Bits16) (hc1 : G 1 = constTrue16) (hc2 
   · simp [k1_13_faceCharge5]
   · simp [k1_13_faceCharge5]
 
+private def k1_13_fcP0 (g : Bits16) (F : Fin 40) : ℕ :=
+  match F.val with
+  | 0 => sq2cSame2 true g.q0.a g.q1.a g.q2.a g.q3.a
+  | 1 => sq2cSame2 true g.q0.c g.q1.c g.q2.c g.q3.c
+  | 2 => sq2cSame2 true g.q0.b g.q1.b g.q2.b g.q3.b
+  | 3 => sq2cSame2 true g.q0.d g.q1.d g.q2.d g.q3.d
+  | 4 => sq2cSame2 true g.q0.a g.q0.c g.q2.a g.q2.c
+  | 5 => sq2cSame2 true g.q1.a g.q1.c g.q3.a g.q3.c
+  | 6 => sq2cSame2 true g.q0.b g.q0.d g.q2.b g.q2.d
+  | 7 => sq2cSame2 true g.q1.b g.q1.d g.q3.b g.q3.d
+  | 8 => sq2cDiff2 g.q0.a g.q0.b g.q2.a g.q2.b
+  | 9 => sq2cDiff2 g.q1.a g.q1.b g.q3.a g.q3.b
+  | 10 => sq2cDiff2 g.q0.c g.q0.d g.q2.c g.q2.d
+  | 11 => sq2cDiff2 g.q1.c g.q1.d g.q3.c g.q3.d
+  | 12 => sq2cSame2 true g.q0.a g.q0.c g.q1.a g.q1.c
+  | 13 => sq2cSame2 true g.q2.a g.q2.c g.q3.a g.q3.c
+  | 14 => sq2cSame2 true g.q0.b g.q0.d g.q1.b g.q1.d
+  | 15 => sq2cSame2 true g.q2.b g.q2.d g.q3.b g.q3.d
+  | 16 => sq2cDiff2 g.q0.a g.q0.b g.q1.a g.q1.b
+  | 17 => sq2cDiff2 g.q2.a g.q2.b g.q3.a g.q3.b
+  | 18 => sq2cDiff2 g.q0.c g.q0.d g.q1.c g.q1.d
+  | 19 => sq2cDiff2 g.q2.c g.q2.d g.q3.c g.q3.d
+  | 20 => sq2cDiff2 g.q0.a g.q0.b g.q0.c g.q0.d
+  | 21 => sq2cDiff2 g.q2.a g.q2.b g.q2.c g.q2.d
+  | 22 => sq2cDiff2 g.q1.a g.q1.b g.q1.c g.q1.d
+  | 23 => sq2cDiff2 g.q3.a g.q3.b g.q3.c g.q3.d
+  | 24 => 0
+  | 25 => 0
+  | 26 => 0
+  | 27 => 0
+  | 28 => 0
+  | 29 => 0
+  | 30 => 0
+  | 31 => 0
+  | 32 => 0
+  | 33 => 0
+  | 34 => 0
+  | 35 => 0
+  | 36 => 0
+  | 37 => 0
+  | 38 => 0
+  | _ => 0
+private lemma k1_13_faceCharge5_split (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) :
+    k1_13_faceCharge5 g0 g1 g2 g3 g4 F = k1_13_fcP0 g0 F := by
+  fin_cases F <;> simp only [k1_13_faceCharge5, k1_13_fcP0, Nat.add_zero, Nat.zero_add]
+
+private lemma k1_13_sum_fcP0 (g : Bits16) :
+    (∑ F : Fin 40, k1_13_fcP0 g F) = k1_13_W g := by
+  rw [sum_fin40]
+  unfold k1_13_fcP0 k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3
+  dsimp only
+  simp only [Nat.add_zero, Nat.zero_add]
+  ac_rfl
 lemma k1_13_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k1_13_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k1_13_W (G 0) := by
-  rw [sum_fin40]
-  unfold k1_13_faceCharge5 k1_13_W k1_13_ws0 k1_13_ws1 k1_13_ws2 k1_13_ws3
-  dsimp only
-  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
-  ring
+  simp only [k1_13_faceCharge5_split, k1_13_sum_fcP0]
 
 lemma k1_13_W_sum_le (G : Fin 5 → Bits16) (hc1 : G 1 = constTrue16) (hc2 : G 2 = constTrue16) (hc3 : G 3 = constTrue16) (hc4 : G 4 = constFalse16) :
     k1_13_W (G 0) ≤ 2 * totalSMin G := by
@@ -304,7 +357,10 @@ lemma k1_13_cands_mem_W {w : ℕ} {g : Bits16} (h : (w, g) ∈ k1_13_cands) : w 
 
 set_option maxHeartbeats 1000000 in
 private lemma k1_13_cands_coupled_ok :
-    k1_13_cands.all (fun p => Nat.ble 31 (totalSMin5 p.2 constTrue16 constTrue16 constTrue16 constFalse16 + totalE5_5 p.2 constTrue16 constTrue16 constTrue16 constFalse16 + maxCouplingBonus (mkG5 p.2 constTrue16 constTrue16 constTrue16 constFalse16))) = true := by
+    k1_13_cands.all (fun p =>
+      let s := totalSMin5 p.2 constTrue16 constTrue16 constTrue16 constFalse16
+      let e := totalE5_5 p.2 constTrue16 constTrue16 constTrue16 constFalse16
+      Nat.ble 31 (s + e) || Nat.ble 31 (s + e + maxCouplingBonus (mkG5 p.2 constTrue16 constTrue16 constTrue16 constFalse16))) = true := by
   decide
 theorem case_k1_13_Q5 (G : Fin 5 → Bits16) (h0 : isConst16 (G 0) = false)
     (hc1 : G 1 = constTrue16) (hc2 : G 2 = constTrue16) (hc3 : G 3 = constTrue16) (hc4 : G 4 = constFalse16) :
@@ -436,13 +492,62 @@ lemma k1_22_faceCharge_le (G : Fin 5 → Bits16) (hc1 : G 1 = constTrue16) (hc2 
   · simp [k1_22_faceCharge5]
   · simp [k1_22_faceCharge5]
 
+private def k1_22_fcP0 (g : Bits16) (F : Fin 40) : ℕ :=
+  match F.val with
+  | 0 => sq2cSame2 true g.q0.a g.q1.a g.q2.a g.q3.a
+  | 1 => sq2cSame2 true g.q0.c g.q1.c g.q2.c g.q3.c
+  | 2 => sq2cSame2 true g.q0.b g.q1.b g.q2.b g.q3.b
+  | 3 => sq2cSame2 true g.q0.d g.q1.d g.q2.d g.q3.d
+  | 4 => sq2cDiff2 g.q0.a g.q0.c g.q2.a g.q2.c
+  | 5 => sq2cDiff2 g.q1.a g.q1.c g.q3.a g.q3.c
+  | 6 => sq2cDiff2 g.q0.b g.q0.d g.q2.b g.q2.d
+  | 7 => sq2cDiff2 g.q1.b g.q1.d g.q3.b g.q3.d
+  | 8 => sq2cDiff2 g.q0.a g.q0.b g.q2.a g.q2.b
+  | 9 => sq2cDiff2 g.q1.a g.q1.b g.q3.a g.q3.b
+  | 10 => sq2cDiff2 g.q0.c g.q0.d g.q2.c g.q2.d
+  | 11 => sq2cDiff2 g.q1.c g.q1.d g.q3.c g.q3.d
+  | 12 => sq2cDiff2 g.q0.a g.q0.c g.q1.a g.q1.c
+  | 13 => sq2cDiff2 g.q2.a g.q2.c g.q3.a g.q3.c
+  | 14 => sq2cDiff2 g.q0.b g.q0.d g.q1.b g.q1.d
+  | 15 => sq2cDiff2 g.q2.b g.q2.d g.q3.b g.q3.d
+  | 16 => sq2cDiff2 g.q0.a g.q0.b g.q1.a g.q1.b
+  | 17 => sq2cDiff2 g.q2.a g.q2.b g.q3.a g.q3.b
+  | 18 => sq2cDiff2 g.q0.c g.q0.d g.q1.c g.q1.d
+  | 19 => sq2cDiff2 g.q2.c g.q2.d g.q3.c g.q3.d
+  | 20 => sq2cSame2 false g.q0.a g.q0.b g.q0.c g.q0.d
+  | 21 => sq2cSame2 false g.q2.a g.q2.b g.q2.c g.q2.d
+  | 22 => sq2cSame2 false g.q1.a g.q1.b g.q1.c g.q1.d
+  | 23 => sq2cSame2 false g.q3.a g.q3.b g.q3.c g.q3.d
+  | 24 => 0
+  | 25 => 0
+  | 26 => 0
+  | 27 => 0
+  | 28 => 0
+  | 29 => 0
+  | 30 => 0
+  | 31 => 0
+  | 32 => 0
+  | 33 => 0
+  | 34 => 0
+  | 35 => 0
+  | 36 => 0
+  | 37 => 0
+  | 38 => 0
+  | _ => 0
+private lemma k1_22_faceCharge5_split (g0 g1 g2 g3 g4 : Bits16) (F : Fin 40) :
+    k1_22_faceCharge5 g0 g1 g2 g3 g4 F = k1_22_fcP0 g0 F := by
+  fin_cases F <;> simp only [k1_22_faceCharge5, k1_22_fcP0, Nat.add_zero, Nat.zero_add]
+
+private lemma k1_22_sum_fcP0 (g : Bits16) :
+    (∑ F : Fin 40, k1_22_fcP0 g F) = k1_22_W g := by
+  rw [sum_fin40]
+  unfold k1_22_fcP0 k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3
+  dsimp only
+  simp only [Nat.add_zero, Nat.zero_add]
+  ac_rfl
 lemma k1_22_sum_faceCharge (G : Fin 5 → Bits16) :
     (∑ F : Fin 40, k1_22_faceCharge5 (G 0) (G 1) (G 2) (G 3) (G 4) F) = k1_22_W (G 0) := by
-  rw [sum_fin40]
-  unfold k1_22_faceCharge5 k1_22_W k1_22_ws0 k1_22_ws1 k1_22_ws2 k1_22_ws3
-  dsimp only
-  generalize sq2cDiff2 = _f_sq2cDiff2, sq2cSame2 = _f_sq2cSame2
-  ring
+  simp only [k1_22_faceCharge5_split, k1_22_sum_fcP0]
 
 lemma k1_22_W_sum_le (G : Fin 5 → Bits16) (hc1 : G 1 = constTrue16) (hc2 : G 2 = constTrue16) (hc3 : G 3 = constFalse16) (hc4 : G 4 = constFalse16) :
     k1_22_W (G 0) ≤ 2 * totalSMin G := by
@@ -505,7 +610,10 @@ lemma k1_22_cands_mem_W {w : ℕ} {g : Bits16} (h : (w, g) ∈ k1_22_cands) : w 
 
 set_option maxHeartbeats 1000000 in
 private lemma k1_22_cands_coupled_ok :
-    k1_22_cands.all (fun p => Nat.ble 31 (totalSMin5 p.2 constTrue16 constTrue16 constFalse16 constFalse16 + totalE5_5 p.2 constTrue16 constTrue16 constFalse16 constFalse16 + maxCouplingBonus (mkG5 p.2 constTrue16 constTrue16 constFalse16 constFalse16))) = true := by
+    k1_22_cands.all (fun p =>
+      let s := totalSMin5 p.2 constTrue16 constTrue16 constFalse16 constFalse16
+      let e := totalE5_5 p.2 constTrue16 constTrue16 constFalse16 constFalse16
+      Nat.ble 31 (s + e) || Nat.ble 31 (s + e + maxCouplingBonus (mkG5 p.2 constTrue16 constTrue16 constFalse16 constFalse16))) = true := by
   decide
 theorem case_k1_22_Q5 (G : Fin 5 → Bits16) (h0 : isConst16 (G 0) = false)
     (hc1 : G 1 = constTrue16) (hc2 : G 2 = constTrue16) (hc3 : G 3 = constFalse16) (hc4 : G 4 = constFalse16) :
@@ -569,22 +677,289 @@ lemma facePat_cUniv2_eq (G : Fin 5 → Bits16) (F : Fin 40) :
   rw [hrb]; dsimp only; have h := allQ12_ok facePatBits_props_ok b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11
   simp only [Bool.and_eq_true, beq_iff_eq] at h; exact h.2
 
-lemma vertexDeg_le_five (G : Fin 5 → Bits16) (v : Fin 32) : vertexDeg G v ≤ 5 := by
-  have h5 : ∀ a b c d e : Bool, (if a then 1 else 0) + (if b then 1 else 0) + (if c then 1 else 0) + (if d then 1 else 0) + (if e then 1 else 0) ≤ 5 := by decide
-  fin_cases v <;> (unfold vertexDeg; exact h5 ..)
+private def cUniv2_fcP0 (g : Bits16) (F : Fin 40) : ℕ :=
+  match F.val with
+  | 0 => sqUniv2 g.q0.a g.q1.a g.q2.a g.q3.a
+  | 1 => sqUniv2 g.q0.c g.q1.c g.q2.c g.q3.c
+  | 2 => sqUniv2 g.q0.b g.q1.b g.q2.b g.q3.b
+  | 3 => sqUniv2 g.q0.d g.q1.d g.q2.d g.q3.d
+  | 4 => sqUniv2 g.q0.a g.q0.c g.q2.a g.q2.c
+  | 5 => sqUniv2 g.q1.a g.q1.c g.q3.a g.q3.c
+  | 6 => sqUniv2 g.q0.b g.q0.d g.q2.b g.q2.d
+  | 7 => sqUniv2 g.q1.b g.q1.d g.q3.b g.q3.d
+  | 8 => sqUniv2 g.q0.a g.q0.b g.q2.a g.q2.b
+  | 9 => sqUniv2 g.q1.a g.q1.b g.q3.a g.q3.b
+  | 10 => sqUniv2 g.q0.c g.q0.d g.q2.c g.q2.d
+  | 11 => sqUniv2 g.q1.c g.q1.d g.q3.c g.q3.d
+  | 12 => sqUniv2 g.q0.a g.q0.c g.q1.a g.q1.c
+  | 13 => sqUniv2 g.q2.a g.q2.c g.q3.a g.q3.c
+  | 14 => sqUniv2 g.q0.b g.q0.d g.q1.b g.q1.d
+  | 15 => sqUniv2 g.q2.b g.q2.d g.q3.b g.q3.d
+  | 16 => sqUniv2 g.q0.a g.q0.b g.q1.a g.q1.b
+  | 17 => sqUniv2 g.q2.a g.q2.b g.q3.a g.q3.b
+  | 18 => sqUniv2 g.q0.c g.q0.d g.q1.c g.q1.d
+  | 19 => sqUniv2 g.q2.c g.q2.d g.q3.c g.q3.d
+  | 20 => sqUniv2 g.q0.a g.q0.b g.q0.c g.q0.d
+  | 21 => sqUniv2 g.q2.a g.q2.b g.q2.c g.q2.d
+  | 22 => sqUniv2 g.q1.a g.q1.b g.q1.c g.q1.d
+  | 23 => sqUniv2 g.q3.a g.q3.b g.q3.c g.q3.d
+  | 24 => 0
+  | 25 => 0
+  | 26 => 0
+  | 27 => 0
+  | 28 => 0
+  | 29 => 0
+  | 30 => 0
+  | 31 => 0
+  | 32 => 0
+  | 33 => 0
+  | 34 => 0
+  | 35 => 0
+  | 36 => 0
+  | 37 => 0
+  | 38 => 0
+  | _ => 0
+private def cUniv2_fcP1 (g : Bits16) (F : Fin 40) : ℕ :=
+  match F.val with
+  | 0 => sqUniv2 g.q0.a g.q1.a g.q2.a g.q3.a
+  | 1 => sqUniv2 g.q0.c g.q1.c g.q2.c g.q3.c
+  | 2 => sqUniv2 g.q0.b g.q1.b g.q2.b g.q3.b
+  | 3 => sqUniv2 g.q0.d g.q1.d g.q2.d g.q3.d
+  | 4 => sqUniv2 g.q0.a g.q0.c g.q2.a g.q2.c
+  | 5 => sqUniv2 g.q1.a g.q1.c g.q3.a g.q3.c
+  | 6 => sqUniv2 g.q0.b g.q0.d g.q2.b g.q2.d
+  | 7 => sqUniv2 g.q1.b g.q1.d g.q3.b g.q3.d
+  | 8 => sqUniv2 g.q0.a g.q0.b g.q2.a g.q2.b
+  | 9 => sqUniv2 g.q1.a g.q1.b g.q3.a g.q3.b
+  | 10 => sqUniv2 g.q0.c g.q0.d g.q2.c g.q2.d
+  | 11 => sqUniv2 g.q1.c g.q1.d g.q3.c g.q3.d
+  | 12 => 0
+  | 13 => 0
+  | 14 => 0
+  | 15 => 0
+  | 16 => 0
+  | 17 => 0
+  | 18 => 0
+  | 19 => 0
+  | 20 => 0
+  | 21 => 0
+  | 22 => 0
+  | 23 => 0
+  | 24 => sqUniv2 g.q0.a g.q0.c g.q1.a g.q1.c
+  | 25 => sqUniv2 g.q2.a g.q2.c g.q3.a g.q3.c
+  | 26 => sqUniv2 g.q0.b g.q0.d g.q1.b g.q1.d
+  | 27 => sqUniv2 g.q2.b g.q2.d g.q3.b g.q3.d
+  | 28 => sqUniv2 g.q0.a g.q0.b g.q1.a g.q1.b
+  | 29 => sqUniv2 g.q2.a g.q2.b g.q3.a g.q3.b
+  | 30 => sqUniv2 g.q0.c g.q0.d g.q1.c g.q1.d
+  | 31 => sqUniv2 g.q2.c g.q2.d g.q3.c g.q3.d
+  | 32 => sqUniv2 g.q0.a g.q0.b g.q0.c g.q0.d
+  | 33 => sqUniv2 g.q2.a g.q2.b g.q2.c g.q2.d
+  | 34 => sqUniv2 g.q1.a g.q1.b g.q1.c g.q1.d
+  | 35 => sqUniv2 g.q3.a g.q3.b g.q3.c g.q3.d
+  | 36 => 0
+  | 37 => 0
+  | 38 => 0
+  | _ => 0
+private def cUniv2_fcP2 (g : Bits16) (F : Fin 40) : ℕ :=
+  match F.val with
+  | 0 => sqUniv2 g.q0.a g.q1.a g.q2.a g.q3.a
+  | 1 => sqUniv2 g.q0.c g.q1.c g.q2.c g.q3.c
+  | 2 => sqUniv2 g.q0.b g.q1.b g.q2.b g.q3.b
+  | 3 => sqUniv2 g.q0.d g.q1.d g.q2.d g.q3.d
+  | 4 => 0
+  | 5 => 0
+  | 6 => 0
+  | 7 => 0
+  | 8 => 0
+  | 9 => 0
+  | 10 => 0
+  | 11 => 0
+  | 12 => sqUniv2 g.q0.a g.q0.c g.q2.a g.q2.c
+  | 13 => sqUniv2 g.q1.a g.q1.c g.q3.a g.q3.c
+  | 14 => sqUniv2 g.q0.b g.q0.d g.q2.b g.q2.d
+  | 15 => sqUniv2 g.q1.b g.q1.d g.q3.b g.q3.d
+  | 16 => sqUniv2 g.q0.a g.q0.b g.q2.a g.q2.b
+  | 17 => sqUniv2 g.q1.a g.q1.b g.q3.a g.q3.b
+  | 18 => sqUniv2 g.q0.c g.q0.d g.q2.c g.q2.d
+  | 19 => sqUniv2 g.q1.c g.q1.d g.q3.c g.q3.d
+  | 20 => 0
+  | 21 => 0
+  | 22 => 0
+  | 23 => 0
+  | 24 => sqUniv2 g.q0.a g.q0.c g.q1.a g.q1.c
+  | 25 => sqUniv2 g.q2.a g.q2.c g.q3.a g.q3.c
+  | 26 => sqUniv2 g.q0.b g.q0.d g.q1.b g.q1.d
+  | 27 => sqUniv2 g.q2.b g.q2.d g.q3.b g.q3.d
+  | 28 => sqUniv2 g.q0.a g.q0.b g.q1.a g.q1.b
+  | 29 => sqUniv2 g.q2.a g.q2.b g.q3.a g.q3.b
+  | 30 => sqUniv2 g.q0.c g.q0.d g.q1.c g.q1.d
+  | 31 => sqUniv2 g.q2.c g.q2.d g.q3.c g.q3.d
+  | 32 => 0
+  | 33 => 0
+  | 34 => 0
+  | 35 => 0
+  | 36 => sqUniv2 g.q0.a g.q0.b g.q0.c g.q0.d
+  | 37 => sqUniv2 g.q2.a g.q2.b g.q2.c g.q2.d
+  | 38 => sqUniv2 g.q1.a g.q1.b g.q1.c g.q1.d
+  | _ => sqUniv2 g.q3.a g.q3.b g.q3.c g.q3.d
+private def cUniv2_fcP3 (g : Bits16) (F : Fin 40) : ℕ :=
+  match F.val with
+  | 0 => 0
+  | 1 => 0
+  | 2 => 0
+  | 3 => 0
+  | 4 => sqUniv2 g.q0.a g.q1.a g.q2.a g.q3.a
+  | 5 => sqUniv2 g.q0.c g.q1.c g.q2.c g.q3.c
+  | 6 => sqUniv2 g.q0.b g.q1.b g.q2.b g.q3.b
+  | 7 => sqUniv2 g.q0.d g.q1.d g.q2.d g.q3.d
+  | 8 => 0
+  | 9 => 0
+  | 10 => 0
+  | 11 => 0
+  | 12 => sqUniv2 g.q0.a g.q0.c g.q2.a g.q2.c
+  | 13 => sqUniv2 g.q1.a g.q1.c g.q3.a g.q3.c
+  | 14 => sqUniv2 g.q0.b g.q0.d g.q2.b g.q2.d
+  | 15 => sqUniv2 g.q1.b g.q1.d g.q3.b g.q3.d
+  | 16 => 0
+  | 17 => 0
+  | 18 => 0
+  | 19 => 0
+  | 20 => sqUniv2 g.q0.a g.q0.b g.q2.a g.q2.b
+  | 21 => sqUniv2 g.q1.a g.q1.b g.q3.a g.q3.b
+  | 22 => sqUniv2 g.q0.c g.q0.d g.q2.c g.q2.d
+  | 23 => sqUniv2 g.q1.c g.q1.d g.q3.c g.q3.d
+  | 24 => sqUniv2 g.q0.a g.q0.c g.q1.a g.q1.c
+  | 25 => sqUniv2 g.q2.a g.q2.c g.q3.a g.q3.c
+  | 26 => sqUniv2 g.q0.b g.q0.d g.q1.b g.q1.d
+  | 27 => sqUniv2 g.q2.b g.q2.d g.q3.b g.q3.d
+  | 28 => 0
+  | 29 => 0
+  | 30 => 0
+  | 31 => 0
+  | 32 => sqUniv2 g.q0.a g.q0.b g.q1.a g.q1.b
+  | 33 => sqUniv2 g.q2.a g.q2.b g.q3.a g.q3.b
+  | 34 => sqUniv2 g.q0.c g.q0.d g.q1.c g.q1.d
+  | 35 => sqUniv2 g.q2.c g.q2.d g.q3.c g.q3.d
+  | 36 => sqUniv2 g.q0.a g.q0.b g.q0.c g.q0.d
+  | 37 => sqUniv2 g.q2.a g.q2.b g.q2.c g.q2.d
+  | 38 => sqUniv2 g.q1.a g.q1.b g.q1.c g.q1.d
+  | _ => sqUniv2 g.q3.a g.q3.b g.q3.c g.q3.d
+private def cUniv2_fcP4 (g : Bits16) (F : Fin 40) : ℕ :=
+  match F.val with
+  | 0 => 0
+  | 1 => 0
+  | 2 => 0
+  | 3 => 0
+  | 4 => 0
+  | 5 => 0
+  | 6 => 0
+  | 7 => 0
+  | 8 => sqUniv2 g.q0.a g.q1.a g.q2.a g.q3.a
+  | 9 => sqUniv2 g.q0.c g.q1.c g.q2.c g.q3.c
+  | 10 => sqUniv2 g.q0.b g.q1.b g.q2.b g.q3.b
+  | 11 => sqUniv2 g.q0.d g.q1.d g.q2.d g.q3.d
+  | 12 => 0
+  | 13 => 0
+  | 14 => 0
+  | 15 => 0
+  | 16 => sqUniv2 g.q0.a g.q0.c g.q2.a g.q2.c
+  | 17 => sqUniv2 g.q1.a g.q1.c g.q3.a g.q3.c
+  | 18 => sqUniv2 g.q0.b g.q0.d g.q2.b g.q2.d
+  | 19 => sqUniv2 g.q1.b g.q1.d g.q3.b g.q3.d
+  | 20 => sqUniv2 g.q0.a g.q0.b g.q2.a g.q2.b
+  | 21 => sqUniv2 g.q1.a g.q1.b g.q3.a g.q3.b
+  | 22 => sqUniv2 g.q0.c g.q0.d g.q2.c g.q2.d
+  | 23 => sqUniv2 g.q1.c g.q1.d g.q3.c g.q3.d
+  | 24 => 0
+  | 25 => 0
+  | 26 => 0
+  | 27 => 0
+  | 28 => sqUniv2 g.q0.a g.q0.c g.q1.a g.q1.c
+  | 29 => sqUniv2 g.q2.a g.q2.c g.q3.a g.q3.c
+  | 30 => sqUniv2 g.q0.b g.q0.d g.q1.b g.q1.d
+  | 31 => sqUniv2 g.q2.b g.q2.d g.q3.b g.q3.d
+  | 32 => sqUniv2 g.q0.a g.q0.b g.q1.a g.q1.b
+  | 33 => sqUniv2 g.q2.a g.q2.b g.q3.a g.q3.b
+  | 34 => sqUniv2 g.q0.c g.q0.d g.q1.c g.q1.d
+  | 35 => sqUniv2 g.q2.c g.q2.d g.q3.c g.q3.d
+  | 36 => sqUniv2 g.q0.a g.q0.b g.q0.c g.q0.d
+  | 37 => sqUniv2 g.q2.a g.q2.b g.q2.c g.q2.d
+  | 38 => sqUniv2 g.q1.a g.q1.b g.q1.c g.q1.d
+  | _ => sqUniv2 g.q3.a g.q3.b g.q3.c g.q3.d
 
-set_option maxHeartbeats 800000 in
-lemma sum_cUniv2_eq_sum_W2_univ (G : Fin 5 → Bits16) :
-    (∑ F : Fin 40, cUniv2Pat (facePat G F).val) = ∑ p : Fin 5, W2_univ (G p).get := by
-  simp only [facePat_cUniv2_eq]; rw [sum_fin40, sum_fin5]
-  unfold faceRawBits Bits16.toRaw N4.xorPar W2_univ sumSq24; dsimp only
+private lemma cUniv2_face_split (G : Fin 5 → Bits16) (F : Fin 40) :
+    cUniv2Pat (facePat G F).val =
+      cUniv2_fcP0 (G 0) F + cUniv2_fcP1 (G 1) F + cUniv2_fcP2 (G 2) F + cUniv2_fcP3 (G 3) F + cUniv2_fcP4 (G 4) F := by
+  rw [facePat_cUniv2_eq]
+  fin_cases F <;> (
+    simp only [faceRawBits, cUniv2_fcP0, cUniv2_fcP1, cUniv2_fcP2, cUniv2_fcP3, cUniv2_fcP4,
+      Bits16.toRaw, N4.xorPar, Bool.false_eq_true, ↓reduceIte]
+    dsimp only
+    simp only [Bool.not_not, sqUniv2_not, Nat.add_zero, Nat.zero_add]
+  )
+
+private lemma cUniv2_sum_fcP0 (g : Bits16) :
+    (∑ F : Fin 40, cUniv2_fcP0 g F) = W2_univ g.get := by
+  rw [sum_fin40]
+  unfold cUniv2_fcP0 W2_univ sumSq24
+  dsimp only
   simp only [Bits16.get_0, Bits16.get_1, Bits16.get_2, Bits16.get_3,
     Bits16.get_4, Bits16.get_5, Bits16.get_6, Bits16.get_7,
     Bits16.get_8, Bits16.get_9, Bits16.get_10, Bits16.get_11,
     Bits16.get_12, Bits16.get_13, Bits16.get_14, Bits16.get_15,
-    Bool.not_not, sqUniv2_not]
-  generalize sqUniv2 = _fu
-  ring
+    Nat.add_zero, Nat.zero_add]
+  ac_rfl
+private lemma cUniv2_sum_fcP1 (g : Bits16) :
+    (∑ F : Fin 40, cUniv2_fcP1 g F) = W2_univ g.get := by
+  rw [sum_fin40]
+  unfold cUniv2_fcP1 W2_univ sumSq24
+  dsimp only
+  simp only [Bits16.get_0, Bits16.get_1, Bits16.get_2, Bits16.get_3,
+    Bits16.get_4, Bits16.get_5, Bits16.get_6, Bits16.get_7,
+    Bits16.get_8, Bits16.get_9, Bits16.get_10, Bits16.get_11,
+    Bits16.get_12, Bits16.get_13, Bits16.get_14, Bits16.get_15,
+    Nat.add_zero, Nat.zero_add]
+  ac_rfl
+private lemma cUniv2_sum_fcP2 (g : Bits16) :
+    (∑ F : Fin 40, cUniv2_fcP2 g F) = W2_univ g.get := by
+  rw [sum_fin40]
+  unfold cUniv2_fcP2 W2_univ sumSq24
+  dsimp only
+  simp only [Bits16.get_0, Bits16.get_1, Bits16.get_2, Bits16.get_3,
+    Bits16.get_4, Bits16.get_5, Bits16.get_6, Bits16.get_7,
+    Bits16.get_8, Bits16.get_9, Bits16.get_10, Bits16.get_11,
+    Bits16.get_12, Bits16.get_13, Bits16.get_14, Bits16.get_15,
+    Nat.add_zero, Nat.zero_add]
+  ac_rfl
+private lemma cUniv2_sum_fcP3 (g : Bits16) :
+    (∑ F : Fin 40, cUniv2_fcP3 g F) = W2_univ g.get := by
+  rw [sum_fin40]
+  unfold cUniv2_fcP3 W2_univ sumSq24
+  dsimp only
+  simp only [Bits16.get_0, Bits16.get_1, Bits16.get_2, Bits16.get_3,
+    Bits16.get_4, Bits16.get_5, Bits16.get_6, Bits16.get_7,
+    Bits16.get_8, Bits16.get_9, Bits16.get_10, Bits16.get_11,
+    Bits16.get_12, Bits16.get_13, Bits16.get_14, Bits16.get_15,
+    Nat.add_zero, Nat.zero_add]
+  ac_rfl
+private lemma cUniv2_sum_fcP4 (g : Bits16) :
+    (∑ F : Fin 40, cUniv2_fcP4 g F) = W2_univ g.get := by
+  rw [sum_fin40]
+  unfold cUniv2_fcP4 W2_univ sumSq24
+  dsimp only
+  simp only [Bits16.get_0, Bits16.get_1, Bits16.get_2, Bits16.get_3,
+    Bits16.get_4, Bits16.get_5, Bits16.get_6, Bits16.get_7,
+    Bits16.get_8, Bits16.get_9, Bits16.get_10, Bits16.get_11,
+    Bits16.get_12, Bits16.get_13, Bits16.get_14, Bits16.get_15,
+    Nat.add_zero, Nat.zero_add]
+  ac_rfl
+
+lemma sum_cUniv2_eq_sum_W2_univ (G : Fin 5 → Bits16) :
+    (∑ F : Fin 40, cUniv2Pat (facePat G F).val) = ∑ p : Fin 5, W2_univ (G p).get := by
+  rw [sum_fin5]
+  simp only [cUniv2_face_split, Finset.sum_add_distrib,
+    cUniv2_sum_fcP0, cUniv2_sum_fcP1, cUniv2_sum_fcP2, cUniv2_sum_fcP3, cUniv2_sum_fcP4]
 
 theorem case_k5_Q5 (G : Fin 5 → Bits16) (hnc : ∀ p : Fin 5, isConst16 (G p) = false) :
     31 ≤ totalCoupledDefect G := by
@@ -813,7 +1188,9 @@ theorem q5_coupled_defect_ge_31 (G : Fin 5 → Bits16) : 31 ≤ totalCoupledDefe
           let g2 := if c then constTrue16 else constFalse16
           let g3 := if d then constTrue16 else constFalse16
           let g4 := if e then constTrue16 else constFalse16
-          Nat.ble 31 (totalSMin5 g0 g1 g2 g3 g4 + totalE5_5 g0 g1 g2 g3 g4 + maxCouplingBonus (mkG5 g0 g1 g2 g3 g4))) = true := by decide
+          let s := totalSMin5 g0 g1 g2 g3 g4
+          let e5v := totalE5_5 g0 g1 g2 g3 g4
+          Nat.ble 31 (s + e5v) || Nat.ble 31 (s + e5v + maxCouplingBonus (mkG5 g0 g1 g2 g3 g4))) = true := by decide
       intro a b c d e; exact checkSingleK0 _ _ _ _ _ (allQ5_ok hok a b c d e)
     rcases hconst (H 0) h0 with ⟨a, ha⟩; rcases hconst (H 1) h1 with ⟨b, hb⟩
     rcases hconst (H 2) h2 with ⟨c, hc⟩; rcases hconst (H 3) h3 with ⟨d, hd⟩
@@ -1034,7 +1411,7 @@ theorem q5_valid_defect_ge_36 (G : Fin 5 → Bits16) (has2M : Fin 80 → Bool) (
   have hid := q5_defect_identity (vertexDeg G) (vertexDeg_le_five G) (sum_vertexDeg_eq_80 G)
     (faceHF G) (faceN2 has2M) n3F sF
     (pureCount G) (totalN2 has2M) (∑ F : Fin 40, n3F F)
-    (by unfold pureCount; push_cast; rfl)
+    (by unfold pureCount; rw [Nat.cast_sum]; apply Finset.sum_congr rfl; intro v _; split_ifs <;> rfl)
     (by exact_mod_cast sum_faceHF_eq_sum_choose G)
     (sum_faceN2_eq_three_n2 has2M)
     (by push_cast; rfl)
