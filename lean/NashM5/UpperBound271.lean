@@ -1314,7 +1314,7 @@ lemma cutQ4_even (g : Fin 16 → Bool) : cutQ4 g % 2 = 0 := by
     linarith
   omega
 
-private lemma bool_not_bne_not (a b : Bool) : (!a != !b) = (a != b) := by
+private lemma bool_not_bne_not (a b : Bool) : ((!a) != (!b)) = (a != b) := by
   cases a <;> cases b <;> rfl
 
 private lemma bool_bne_comm (a b : Bool) : (a != b) = (b != a) := by

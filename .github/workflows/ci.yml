@@ -42,6 +42,7 @@ jobs:
       - name: Fetch Mathlib cache and build NashM5
         working-directory: lean
         run: |
+          set -o pipefail
           lake exe cache get
           lake build NashM5 | tee /tmp/lean_build.log
       - name: Strict axiom audit (26 theorems, standard axioms only)
